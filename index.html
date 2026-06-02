@@ -309,6 +309,13 @@
       </div>
 
       <div id="options-list"></div>
+      <div id="custom-action-controls" style="margin-top:12px;border-top:1px solid #444;padding-top:10px;">
+        <input type="text" id="custom-name" placeholder="New action name">
+        <textarea id="custom-details" placeholder="Action description"></textarea>
+        <button id="add-custom-btn">Add to Current Menu</button>
+        <button id="remove-custom-btn">Remove Selected</button>
+      </div>
+
 
       <h3>Details</h3>
       <div id="details-box">Select an option to see what it does.</div>
@@ -1263,6 +1270,23 @@
     const hpCharacterSelect = document.getElementById("hp-character-select");
     const hpContent = document.getElementById("hp-content");
 
+    
+    function loadCustomAbilities() {
+      return JSON.parse(localStorage.getItem("dndCustomAbilities") || "{}");
+    }
+    function saveCustomAbilities(data) {
+      localStorage.setItem("dndCustomAbilities", JSON.stringify(data));
+    }
+    let selectedCustomOption = null;
+
+    function mergeCustomAbilities(name, menu, list) {
+      const custom = loadCustomAbilities();
+      if (custom[name] && custom[name][menu]) {
+        return [...list, ...custom[name][menu]];
+      }
+      return list;
+    }
+
     let currentMenu = "actions";
     let currentTurnIndex = 0;
 
@@ -1422,7 +1446,8 @@
     function renderOptions() {
       const name = charSelect.value;
       const data = characters[name];
-      const list = data ? (data[currentMenu] || []) : [];
+      let list = data ? (data[currentMenu] || []) : [];
+      list = mergeCustomAbilities(name,currentMenu,list);
 
       optionsList.innerHTML = "";
       detailsBox.innerHTML = "Select an option to see what it does.";
@@ -1463,7 +1488,7 @@
                   if (option.url) {
                     html += `\n\n<a href="${option.url}" target="_blank">Open ${option.name} details</a>`;
                   }
-                  detailsBox.innerHTML = html.replace(/\n/g, "<br>");
+                  detailsBox.innerHTML = html.replace(/\n/g, "<br>"); selectedCustomOption={char:name,menu:currentMenu,name:option.name};
                 });
                 container.appendChild(btn);
               });
@@ -1488,7 +1513,7 @@
               if (option.url) {
                 html += `\n\n<a href="${option.url}" target="_blank">Open details</a>`;
               }
-              detailsBox.innerHTML = html.replace(/\n/g, "<br>");
+              detailsBox.innerHTML = html.replace(/\n/g, "<br>"); selectedCustomOption={char:name,menu:currentMenu,name:option.name};
             });
             optionsList.appendChild(btn);
           });
@@ -1538,7 +1563,7 @@
             if (option.url) {
               html += `\n\n<a href="${option.url}" target="_blank">Open details</a>`;
             }
-            detailsBox.innerHTML = html.replace(/\n/g, "<br>");
+            detailsBox.innerHTML = html.replace(/\n/g, "<br>"); selectedCustomOption={char:name,menu:currentMenu,name:option.name};
           });
           optionsList.appendChild(btn);
         });
@@ -2052,6 +2077,38 @@
     statsCharacterSelect.addEventListener("change", renderStats);
     moneyCharacterSelect.addEventListener("change", renderMoney);
     hpCharacterSelect.addEventListener("change", renderHPLog);
+    const customNameInput = document.getElementById("custom-name");
+    const customDetailsInput = document.getElementById("custom-details");
+    const addCustomBtn = document.getElementById("add-custom-btn");
+    const removeCustomBtn = document.getElementById("remove-custom-btn");
+
+    addCustomBtn.addEventListener("click", () => {
+      const charName = charSelect.value;
+      const name = customNameInput.value.trim();
+      const details = customDetailsInput.value.trim();
+      if(!name) return;
+      const custom = loadCustomAbilities();
+      custom[charName] ??= {};
+      custom[charName][currentMenu] ??= [];
+      custom[charName][currentMenu].push({name, text: details});
+      saveCustomAbilities(custom);
+      customNameInput.value="";
+      customDetailsInput.value="";
+      renderOptions();
+    });
+
+    removeCustomBtn.addEventListener("click", () => {
+      if(!selectedCustomOption) return;
+      const custom = loadCustomAbilities();
+      const arr = custom[selectedCustomOption.char]?.[selectedCustomOption.menu];
+      if(!arr) return;
+      custom[selectedCustomOption.char][selectedCustomOption.menu] =
+        arr.filter(x => x.name !== selectedCustomOption.name);
+      saveCustomAbilities(custom);
+      selectedCustomOption = null;
+      renderOptions();
+    });
+
 
     // --- INITIAL SETUP ---
     initCharacterSelect();
