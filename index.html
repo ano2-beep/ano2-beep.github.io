@@ -1,188 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>D&D Combat Helper</title>
+  <meta charset="UTF-8" />
+  <title>D&D Combat Tracker</title>
   <style>
     body {
       margin: 0;
-      font-family: system-ui, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: #111;
       color: #eee;
       display: flex;
+      flex-direction: column;
       height: 100vh;
     }
 
-    /* Sidebar */
-    #sidebar {
-      width: 260px;
-      background: #181818;
-      border-right: 1px solid #333;
-      padding: 10px;
-      box-sizing: border-box;
-      overflow-y: auto;
+    header {
+      padding: 8px 12px;
+      background: #222;
+      border-bottom: 1px solid #444;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .accordion-section {
-      margin-bottom: 10px;
-      border: 1px solid #333;
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    #top-nav button {
+      margin-left: 4px;
+      padding: 4px 8px;
+      background: #333;
+      color: #eee;
+      border: 1px solid #555;
       border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    #top-nav button:hover {
+      background: #444;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
       overflow: hidden;
     }
 
-    .accordion-header {
-      background: #222;
-      padding: 8px 10px;
-      cursor: pointer;
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .accordion-header span {
-      pointer-events: none;
-    }
-
-    .accordion-content {
-      display: none;
-      background: #151515;
-      padding: 6px 8px;
-    }
-
-    .accordion-content button {
-      width: 100%;
-      margin: 3px 0;
-      padding: 6px 8px;
-      background: #2a2a2a;
-      color: #eee;
-      border: 1px solid #444;
-      border-radius: 3px;
-      cursor: pointer;
-      text-align: left;
-      font-size: 14px;
-    }
-
-    .accordion-content button:hover {
-      background: #3a3a3a;
-    }
-
-    /* Main area */
-    #main {
-      flex: 1;
+    /* Left: combat UI */
+    #combat-ui {
+      flex: 2;
+      border-right: 1px solid #333;
       display: flex;
       flex-direction: column;
-      background: #101010;
-    }
-
-    #top-bar {
-      padding: 8px 12px;
-      border-bottom: 1px solid #333;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #181818;
-    }
-
-    #top-bar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    #top-bar-right {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-size: 14px;
-    }
-
-    select, input, textarea, button {
-      font-family: inherit;
-      font-size: 14px;
-    }
-
-    select, input {
-      background: #222;
-      color: #eee;
-      border: 1px solid #444;
-      border-radius: 3px;
-      padding: 3px 5px;
-    }
-
-    textarea {
-      background: #181818;
-      color: #eee;
-      border: 1px solid #444;
-      border-radius: 3px;
-      padding: 4px 6px;
-      width: 100%;
-      min-height: 80px;
-      resize: vertical;
+      padding: 8px;
       box-sizing: border-box;
     }
 
-    button {
-      background: #2a2a2a;
-      color: #eee;
-      border: 1px solid #444;
-      border-radius: 3px;
-      padding: 4px 8px;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #3a3a3a;
-    }
-
-    #content {
+    #basics-page,
+    #inventory-page,
+    #stats-page,
+    #money-page,
+    #hp-log-page,
+    #map-page {
       flex: 1;
-      display: flex;
-      overflow: hidden;
-    }
-
-    .page {
-      flex: 1;
-      padding: 10px 12px;
+      padding: 8px;
       box-sizing: border-box;
-      overflow-y: auto;
+      overflow: auto;
       display: none;
-    }
-
-    h1, h2, h3 {
-      margin: 4px 0 8px;
     }
 
     h2 {
-      border-bottom: 1px solid #333;
-      padding-bottom: 4px;
+      margin-top: 0;
     }
 
-    /* Combat UI */
-    #combat-ui {
+    /* Turn order */
+    #turn-order-container {
       display: flex;
+      align-items: flex-start;
       gap: 12px;
+      margin-bottom: 8px;
     }
 
-    #combat-left {
-      width: 260px;
-      border-right: 1px solid #333;
-      padding-right: 10px;
-      box-sizing: border-box;
-    }
-
-    #combat-right {
+    #turn-order-wrapper {
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
 
     #turn-order {
       list-style: none;
       padding: 0;
-      margin: 0;
-      max-height: 260px;
+      margin: 4px 0 0 0;
+      max-height: 200px;
       overflow-y: auto;
       border: 1px solid #333;
       border-radius: 4px;
@@ -192,9 +102,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 6px;
+      padding: 2px 6px;
       border-bottom: 1px solid #222;
-      cursor: pointer;
       font-size: 13px;
     }
 
@@ -203,91 +112,319 @@
     }
 
     #turn-order li.active {
-      background: #2f3b4a;
+      background: #2a3b55;
+    }
+
+    #turn-order .init-value {
+      margin-left: 8px;
+      color: #ccc;
+      min-width: 24px;
+      text-align: right;
     }
 
     #turn-order .remove-btn {
+      margin-left: 6px;
       background: transparent;
       border: none;
-      color: #888;
-      padding: 0 4px;
+      color: #f66;
+      cursor: pointer;
       font-size: 14px;
     }
 
     #turn-order .remove-btn:hover {
-      color: #f55;
+      color: #faa;
     }
 
-    .init-value {
-      margin-left: 8px;
-      min-width: 24px;
-      text-align: right;
-      color: #aaa;
-    }
-
-    #round-display {
-      margin-bottom: 6px;
-      font-size: 14px;
-    }
-
-    #add-combatant {
-      margin-top: 8px;
+    #turn-controls {
       display: flex;
       flex-direction: column;
       gap: 4px;
+    }
+
+    #turn-controls button {
+      padding: 4px 8px;
+      font-size: 12px;
+      background: #333;
+      color: #eee;
+      border: 1px solid #555;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #turn-controls button:hover {
+      background: #444;
+    }
+
+    #add-combatant-form {
+      margin-top: 8px;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    #add-combatant-form input {
+      padding: 2px 4px;
+      font-size: 12px;
+      width: 100px;
+      box-sizing: border-box;
+    }
+
+    /* Character + menu */
+    #character-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0;
+    }
+
+    #character-select {
+      padding: 2px 4px;
       font-size: 13px;
+    }
+
+    #char-name {
+      font-weight: bold;
+      font-size: 14px;
     }
 
     #menu-buttons {
-      margin-bottom: 6px;
+      display: flex;
+      gap: 4px;
     }
 
     #menu-buttons button {
-      margin-right: 4px;
-      margin-bottom: 4px;
-      font-size: 13px;
+      padding: 4px 8px;
+      font-size: 12px;
+      background: #333;
+      color: #eee;
+      border: 1px solid #555;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #menu-buttons button:hover {
+      background: #444;
+    }
+
+    /* Options + details */
+    #options-and-details {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
     }
 
     #options-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-bottom: 6px;
-    }
-
-    .option-btn {
-      padding: 4px 6px;
+      flex: 1;
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 4px;
+      overflow-y: auto;
       font-size: 13px;
     }
 
     #details-box {
+      flex: 1;
       border: 1px solid #333;
       border-radius: 4px;
-      padding: 6px;
-      min-height: 80px;
+      padding: 4px;
+      overflow-y: auto;
       font-size: 13px;
+      background: #181818;
       white-space: pre-wrap;
-      background: #151515;
+    }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 4px;
+      padding: 4px 6px;
+      font-size: 13px;
+      background: #222;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .option-btn:hover {
+      background: #333;
     }
 
     .group-header {
-      font-weight: 600;
-      margin: 4px 0;
+      font-weight: bold;
+      margin-top: 4px;
+      margin-bottom: 2px;
+      border-bottom: 1px solid #444;
+      padding-bottom: 2px;
     }
 
     .subsection-title {
-      font-size: 13px;
-      margin: 2px 0;
-      color: #ccc;
+      margin-top: 4px;
+      font-style: italic;
+      font-size: 12px;
     }
 
     .details-like-box {
       width: 100%;
       min-height: 60px;
-      margin-bottom: 6px;
+      margin-top: 4px;
+      background: #111;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 4px;
+      font-size: 12px;
+      box-sizing: border-box;
     }
 
-    /* Inventory / Stats / Money / HP */
+    /* Effects */
+    #effects-panel {
+      margin-top: 8px;
+      border-top: 1px solid #333;
+      padding-top: 6px;
+      font-size: 12px;
+    }
+
+    #effects-list {
+      margin-top: 4px;
+      max-height: 120px;
+      overflow-y: auto;
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 4px;
+    }
+
+    .effect-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+      font-size: 12px;
+    }
+
+    .effect-row button {
+      margin-left: 4px;
+      padding: 2px 4px;
+      font-size: 11px;
+      background: #333;
+      color: #eee;
+      border: 1px solid #555;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .effect-row button:hover {
+      background: #444;
+    }
+
+    .small-label {
+      font-size: 11px;
+      color: #aaa;
+    }
+
+    /* Dice roller */
+    #dice-panel {
+      margin-top: 8px;
+      border-top: 1px solid #333;
+      padding-top: 6px;
+      font-size: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    #dice-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dice-btn {
+      padding: 3px 6px;
+      font-size: 12px;
+      background: #333;
+      color: #eee;
+      border: 1px solid #555;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .dice-btn:hover {
+      background: #444;
+    }
+
+    #custom-dice-row {
+      margin-top: 4px;
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    #custom-dice-input {
+      padding: 2px 4px;
+      font-size: 12px;
+      width: 100px;
+      box-sizing: border-box;
+    }
+
+    #roll-custom-btn {
+      padding: 3px 6px;
+      font-size: 12px;
+      background: #333;
+      color: #eee;
+      border: 1px solid #555;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #roll-custom-btn:hover {
+      background: #444;
+    }
+
+    #dice-results {
+      flex: 1;
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 4px;
+      background: #181818;
+      font-size: 12px;
+      white-space: pre-wrap;
+      overflow-y: auto;
+      max-height: 140px;
+    }
+
+    /* Visual dice animation */
+    #dice-visual {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      border: 2px solid #eee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 6px;
+      background: #222;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.7);
+    }
+
+    #dice-visual.rolling {
+      animation: dice-shake 0.5s ease-in-out;
+    }
+
+    @keyframes dice-shake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-2px, -2px) rotate(-10deg); }
+      40% { transform: translate(2px, -1px) rotate(10deg); }
+      60% { transform: translate(-1px, 2px) rotate(-8deg); }
+      80% { transform: translate(1px, 1px) rotate(8deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    /* Right side pages */
     .inventory-section,
     .stats-section,
     .money-section,
@@ -296,402 +433,305 @@
     }
 
     .inventory-label,
-    .stats-label,
     .money-label,
-    .hp-label {
-      font-weight: 600;
+    .hp-label,
+    .stats-label {
+      font-weight: bold;
       margin-top: 6px;
-      margin-bottom: 2px;
+      font-size: 13px;
     }
 
     .inventory-row,
     .stats-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
+      gap: 4px;
+      margin-top: 4px;
+      font-size: 13px;
     }
 
-    .inventory-row span,
-    .stats-row span {
-      min-width: 90px;
+    .inventory-row input,
+    .stats-row input {
+      padding: 2px 4px;
+      font-size: 12px;
+      width: 80px;
+      box-sizing: border-box;
+    }
+
+    .inventory-section textarea,
+    .money-section textarea,
+    .hp-section textarea {
+      width: 100%;
+      min-height: 60px;
+      margin-top: 4px;
+      background: #111;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 4px;
+      font-size: 12px;
+      box-sizing: border-box;
     }
 
     .computed-text {
       white-space: pre-wrap;
-      font-family: monospace;
-      background: #181818;
-      padding: 4px 6px;
-      border-radius: 3px;
-      border: 1px solid #333;
-      margin-bottom: 4px;
+      font-size: 12px;
+      margin-top: 2px;
     }
 
     .stat-mod {
-      font-size: 12px;
+      font-size: 11px;
       color: #aaa;
       margin-left: 4px;
     }
 
-    /* Dice roller */
-    #dice-roller {
-      max-width: 500px;
-    }
-
-    #dice-roller-controls {
+    .conditions-list {
       display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      margin-top: 4px;
+      font-size: 12px;
     }
 
-    #dice-roller-quick button {
-      margin-right: 4px;
-      margin-bottom: 4px;
+    .conditions-list label {
+      cursor: pointer;
     }
 
-    #dice-roller-output {
-      font-family: monospace;
-      white-space: pre-wrap;
-      background: #181818;
-      border-radius: 4px;
-      border: 1px solid #333;
-      padding: 6px;
-      min-height: 60px;
-    }
-
-    /* Conditions */
-    #conditions-panel {
-      max-width: 600px;
-      margin-top: 10px;
-    }
-
-    #conditions-panel select,
-    #conditions-panel input {
-      margin-right: 4px;
-      margin-bottom: 4px;
-    }
-
-    .condition-list {
-      margin-top: 6px;
-      font-size: 13px;
-    }
-
-    .condition-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 2px 4px;
-      border-bottom: 1px solid #222;
-    }
-
-    .condition-item span {
-      font-family: monospace;
-    }
-
-    /* Battle map */
-    #battle-map-container {
+    /* Map */
+    #map-layout {
       display: flex;
       gap: 12px;
+      align-items: flex-start;
     }
 
-    #battle-map-grid {
-      width: 400px;
-      height: 400px;
+    #grid {
       display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      grid-template-rows: repeat(10, 1fr);
-      border: 2px solid #555;
-      background: #111;
-      position: relative;
+      grid-template-columns: repeat(20, 32px);
+      grid-template-rows: repeat(20, 32px);
+      background: #000;
+      border: 2px solid #fff;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
     }
 
     .grid-cell {
-      border: 1px solid #222;
+      width: 32px;
+      height: 32px;
+      border: 1px solid #fff; /* high-visibility white borders */
+      box-sizing: border-box;
       position: relative;
+      background: #222;
     }
 
-    .token {
+    .grid-token {
       position: absolute;
-      width: 36px;
-      height: 36px;
-      background: #2f3b4a;
-      border: 1px solid #88a;
-      border-radius: 4px;
-      color: #eee;
-      font-size: 11px;
+      inset: 2px;
+      background: #0077ff;
+      color: #fff;
+      font-size: 10px;
+      border-radius: 3px;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: move;
-      user-select: none;
+      text-align: center;
+      padding: 1px;
+      box-sizing: border-box;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    #token-list {
-      min-width: 180px;
-    }
-
-    #token-list button {
-      width: 100%;
-      margin-bottom: 4px;
-    }
-
-    /* Combat resolution panel */
-    #resolution-panel {
-      max-width: 650px;
-    }
-
-    #resolution-panel .row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    #resolution-log {
-      margin-top: 8px;
-      min-height: 80px;
-      background: #181818;
-      border-radius: 4px;
-      border: 1px solid #333;
-      padding: 6px;
-      font-family: monospace;
-      white-space: pre-wrap;
-    }
-
-    /* Small helpers */
-    .small-label {
+    #map-controls {
       font-size: 12px;
-      color: #aaa;
+    }
+
+    #map-controls select,
+    #map-controls button {
+      margin-top: 4px;
+      padding: 3px 6px;
+      font-size: 12px;
+    }
+
+    #map-controls button {
+      background: #333;
+      color: #eee;
+      border: 1px solid #555;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #map-controls button:hover {
+      background: #444;
+    }
+
+    #map-move-buttons {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 4px;
+      justify-content: start;
+    }
+
+    #map-move-buttons button {
+      min-width: 40px;
+    }
+
+    a {
+      color: #7fbfff;
     }
   </style>
 </head>
 <body>
-  <div id="sidebar">
-    <div class="accordion-section">
-      <div class="accordion-header">
-        <span>TUTORIALS</span><span>▶</span>
-      </div>
-      <div class="accordion-content">
-        <button id="show-basics-btn">Basics of Combat</button>
-      </div>
+  <header>
+    <h1>D&D Combat Tracker</h1>
+    <div id="top-nav">
+      <button id="show-combat-btn">Combat</button>
+      <button id="show-basics-btn">Basics</button>
+      <button id="show-inventory-btn">Inventory</button>
+      <button id="show-stats-btn">Stats</button>
+      <button id="show-money-btn">Money</button>
+      <button id="show-hp-log-btn">HP Log</button>
+      <button id="show-map-btn">Map</button>
     </div>
+  </header>
 
-    <div class="accordion-section">
-      <div class="accordion-header">
-        <span>STATISTICS</span><span>▶</span>
-      </div>
-      <div class="accordion-content">
-        <button id="show-stats-btn">Stats & Conditions</button>
-        <button id="show-money-btn">Money Tracking</button>
-        <button id="show-inventory-btn">Inventories</button>
-        <button id="show-hp-log-btn">HP Logs</button>
-      </div>
-    </div>
-
-    <div class="accordion-section">
-      <div class="accordion-header">
-        <span>COMBAT</span><span>▶</span>
-      </div>
-      <div class="accordion-content">
-        <button id="show-combat-btn">Combat Menus</button>
-        <button id="show-battlemap-btn">Battle Map</button>
-        <button id="show-resolution-btn">Combat Resolution Panel</button>
-      </div>
-    </div>
-
-    <div class="accordion-section">
-      <div class="accordion-header">
-        <span>TOOLS</span><span>▶</span>
-      </div>
-      <div class="accordion-content">
-        <button id="show-dice-btn">Dice Roller</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="main">
-    <div id="top-bar">
-      <div id="top-bar-left">
-        <label for="character-select" class="small-label">Active character:</label>
-        <select id="character-select"></select>
-      </div>
-      <div id="top-bar-right">
-        <span id="round-display">Round: 1</span>
-        <button id="sort-init-btn">Sort by Initiative</button>
-        <button id="next-turn-btn">Next Turn</button>
-      </div>
-    </div>
-
-    <div id="content">
-      <!-- Combat page -->
-      <div id="combat-page" class="page">
-        <div id="combat-ui">
-          <div id="combat-left">
-            <h2>Turn Order</h2>
-            <ul id="turn-order"></ul>
-
-            <div id="add-combatant">
-              <div class="small-label">Add combatant:</div>
-              <input id="new-name" type="text" placeholder="Name">
-              <input id="new-init" type="number" placeholder="Initiative">
-              <button id="add-combatant-btn">Add & Sort</button>
-            </div>
+  <main>
+    <!-- Left: Combat UI -->
+    <section id="combat-ui">
+      <div id="turn-order-container">
+        <div id="turn-order-wrapper">
+          <div><strong>Turn Order</strong></div>
+          <ul id="turn-order"></ul>
+          <div id="add-combatant-form">
+            <span>Add:</span>
+            <input id="new-name" type="text" placeholder="Name" />
+            <input id="new-init" type="number" placeholder="Init" />
+            <button id="add-combatant-btn">Add</button>
           </div>
-
-          <div id="combat-right">
-            <div id="menu-buttons">
-              <button data-menu="actions">Actions</button>
-              <button data-menu="bonus">Bonus</button>
-              <button data-menu="reactions">Reactions</button>
-            </div>
-            <h2 id="char-name">Character</h2>
-            <div id="options-list"></div>
-            <div id="details-box">Select an option to see what it does.</div>
-          </div>
+        </div>
+        <div id="turn-controls">
+          <button id="next-turn-btn">Next Turn</button>
+          <button id="sort-init-btn">Sort by Initiative</button>
         </div>
       </div>
 
-      <!-- Basics / tutorial -->
-      <div id="basics-page" class="page">
-        <h2>Basics of Combat</h2>
-        <p style="max-width: 700px; font-size: 14px;">
-          Use this tool to track initiative, HP, money, inventory, conditions, and automate attacks.
-          The round tracker advances automatically when the turn order loops. Conditions with a round
-          duration tick down each round and expire on their own.
-        </p>
+      <div id="character-bar">
+        <div>
+          <label for="character-select">Character:</label>
+          <select id="character-select"></select>
+        </div>
+        <div id="char-name">Character</div>
+        <div id="menu-buttons">
+          <button data-menu="actions">Actions</button>
+          <button data-menu="bonus">Bonus</button>
+          <button data-menu="reactions">Reactions</button>
+        </div>
       </div>
 
-      <!-- Inventory -->
-      <div id="inventory-page" class="page">
-        <h2>Inventories</h2>
-        <label class="small-label">Character / Party:</label>
+      <div id="options-and-details">
+        <div id="options-list"></div>
+        <div id="details-box">Select an option to see what it does.</div>
+      </div>
+
+      <div id="effects-panel">
+        <div><strong>Active Effects</strong></div>
+        <div id="effects-list"></div>
+        <div style="margin-top:4px; display:flex; gap:4px; align-items:center;">
+          <input id="new-effect-name" type="text" placeholder="Effect name" style="flex:1; padding:2px 4px; font-size:12px;" />
+          <input id="new-effect-duration" type="number" placeholder="Turns" style="width:70px; padding:2px 4px; font-size:12px;" />
+          <button id="add-effect-btn">Add</button>
+        </div>
+      </div>
+
+      <div id="dice-panel">
+        <div>
+          <div id="dice-visual">🎲</div>
+          <div id="dice-buttons">
+            <button class="dice-btn" data-dice="d4">d4</button>
+            <button class="dice-btn" data-dice="d6">d6</button>
+            <button class="dice-btn" data-dice="d8">d8</button>
+            <button class="dice-btn" data-dice="d10">d10</button>
+            <button class="dice-btn" data-dice="d12">d12</button>
+            <button class="dice-btn" data-dice="d20">d20</button>
+          </div>
+          <div id="custom-dice-row">
+            <input id="custom-dice-input" type="text" placeholder="e.g. 3d6+2" />
+            <button id="roll-custom-btn">Roll</button>
+          </div>
+        </div>
+        <div id="dice-results"></div>
+      </div>
+    </section>
+
+    <!-- Right: Other pages -->
+    <section id="basics-page">
+      <h2>Basics</h2>
+      <p>Go to the google doc for an explanation..</p>
+    </section>
+
+    <section id="inventory-page">
+      <h2>Inventory</h2>
+      <div>
+        <label for="inventory-character-select">Character:</label>
         <select id="inventory-character-select"></select>
-        <div id="inventory-content"></div>
       </div>
+      <div id="inventory-content" style="margin-top:8px;"></div>
+    </section>
 
-      <!-- Stats & Conditions -->
-      <div id="stats-page" class="page">
-        <h2>Stats & Conditions</h2>
-        <label class="small-label">Character:</label>
+    <section id="stats-page">
+      <h2>Stats</h2>
+      <div>
+        <label for="stats-character-select">Character:</label>
         <select id="stats-character-select"></select>
-        <div id="stats-content"></div>
-
-        <div id="conditions-panel">
-          <h3>Conditions Tracker</h3>
-          <div>
-            <label class="small-label">Character:</label>
-            <select id="conditions-character-select"></select>
-          </div>
-          <div>
-            <input id="condition-name-input" type="text" placeholder="Condition name (e.g., Poisoned)">
-            <input id="condition-rounds-input" type="number" placeholder="Rounds" min="1">
-            <button id="add-condition-btn">Add Condition</button>
-          </div>
-          <div class="small-label">Active conditions for selected character:</div>
-          <div id="conditions-list" class="condition-list"></div>
-        </div>
       </div>
+      <div id="stats-content" style="margin-top:8px;"></div>
+    </section>
 
-      <!-- Money -->
-      <div id="money-page" class="page">
-        <h2>Money Tracking</h2>
-        <label class="small-label">Character:</label>
+    <section id="money-page">
+      <h2>Money Tracking</h2>
+      <div>
+        <label for="money-character-select">Character:</label>
         <select id="money-character-select"></select>
-        <div id="money-content"></div>
       </div>
+      <div id="money-content" style="margin-top:8px;"></div>
+    </section>
 
-      <!-- HP Logs -->
-      <div id="hp-log-page" class="page">
-        <h2>HP Logs</h2>
-        <label class="small-label">Character:</label>
+    <section id="hp-log-page">
+      <h2>HP Log</h2>
+      <div>
+        <label for="hp-character-select">Character:</label>
         <select id="hp-character-select"></select>
-        <div id="hp-content"></div>
       </div>
+      <div id="hp-content" style="margin-top:8px;"></div>
+    </section>
 
-      <!-- Dice Roller -->
-      <div id="dice-page" class="page">
-        <h2>Dice Roller</h2>
-        <div id="dice-roller">
-          <div id="dice-roller-controls">
-            <span class="small-label">Expression (e.g., 2d6+3):</span>
-            <input id="dice-expression" type="text" placeholder="e.g., 1d20+5">
-            <button id="roll-dice-btn">Roll</button>
+    <section id="map-page">
+      <h2>Battle Map (20 × 20)</h2>
+      <div id="map-layout">
+        <div id="grid"></div>
+        <div id="map-controls">
+          <div>
+            <label for="map-token-select">Token:</label>
+            <select id="map-token-select"></select>
           </div>
-          <div id="dice-roller-quick">
-            <span class="small-label">Quick rolls:</span>
-            <button data-dice="1d20">1d20</button>
-            <button data-dice="1d6">1d6</button>
-            <button data-dice="1d8">1d8</button>
-            <button data-dice="1d10">1d10</button>
-            <button data-dice="1d12">1d12</button>
+          <button id="place-token-btn" style="margin-top:4px;">Place at (0,0)</button>
+          <div id="map-move-buttons">
+            <span></span>
+            <button id="move-up-btn">↑</button>
+            <span></span>
+            <button id="move-left-btn">←</button>
+            <button id="move-down-btn">↓</button>
+            <button id="move-right-btn">→</button>
           </div>
-          <div id="dice-roller-output"></div>
+          <button id="remove-token-btn" style="margin-top:6px;">Remove Token</button>
         </div>
       </div>
-
-      <!-- Battle Map -->
-      <div id="battlemap-page" class="page">
-        <h2>Battle Map (10x10)</h2>
-        <div id="battle-map-container">
-          <div id="battle-map-grid"></div>
-          <div id="token-list">
-            <div class="small-label">Add tokens for combatants:</div>
-            <button data-token="Tim Drake">Add Tim Drake</button>
-            <button data-token="Taegan">Add Taegan</button>
-            <button data-token="Lady">Add Lady</button>
-            <button data-token="Joel">Add Joel</button>
-            <button data-token="Rogue">Add Rogue</button>
-            <button data-token="Enemy">Add Enemy</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Combat Resolution Panel -->
-      <div id="resolution-page" class="page">
-        <h2>Combat Resolution Panel</h2>
-        <div id="resolution-panel">
-          <div class="row">
-            <span class="small-label">Attacker:</span>
-            <select id="res-attacker-select"></select>
-          </div>
-          <div class="row">
-            <span class="small-label">Attack:</span>
-            <select id="res-attack-select"></select>
-          </div>
-          <div class="row">
-            <span class="small-label">Target:</span>
-            <select id="res-target-select"></select>
-          </div>
-          <div class="row">
-            <span class="small-label">Target AC (auto from stats if available):</span>
-            <input id="res-target-ac" type="number" placeholder="AC">
-          </div>
-          <div class="row">
-            <span class="small-label">Override attack roll (optional):</span>
-            <input id="res-attack-roll" type="number" placeholder="d20 result">
-          </div>
-          <div class="row">
-            <span class="small-label">Extra damage modifier (e.g., +2):</span>
-            <input id="res-damage-mod" type="number" value="0">
-          </div>
-          <div class="row">
-            <span class="small-label">Condition to apply (optional):</span>
-            <input id="res-condition-name" type="text" placeholder="e.g., Prone">
-            <input id="res-condition-rounds" type="number" placeholder="Rounds" min="1">
-          </div>
-          <div class="row">
-            <button id="res-resolve-btn">Resolve Attack</button>
-          </div>
-          <div id="resolution-log"></div>
-        </div>
-      </div>
-    </div>
-  </div>
+    </section>
+  </main>
 
   <script>
-    // --- DATA DEFINITIONS ---
+    // --- BASIC DATA STRUCTURES ---
 
+    // Characters and their actions/bonus/reactions
     const characters = {
       "Taegan": {
         actions: [
@@ -901,10 +941,22 @@
             text: "Trigger: The specific circumstance you defined on your Ready action occurs.\nEffect: Execute the readied action using your reaction."
           }
         ]
+      },
+
+      // Tim Drake and Lady have no predefined actions here (menu will say to use DM brain)
+      "Tim Drake": {
+        actions: [],
+        bonus: [],
+        reactions: []
+      },
+      "Lady": {
+        actions: [],
+        bonus: [],
+        reactions: []
       }
     };
 
-    // --- COMBATANTS / INITIATIVE ---
+    // Combatants / initiative
     let combatants = [
       { name: "Rogue", initiative: 13 },
       { name: "Joel", initiative: 10 },
@@ -972,7 +1024,7 @@
     };
 
     function loadInventoryData() {
-      const stored = localStorage.getItem("dndInventoryData");
+      const stored = localStorage.getItem("dndInventoryData_v2");
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
@@ -987,7 +1039,7 @@
     let inventoryData = loadInventoryData();
 
     function saveInventoryData() {
-      localStorage.setItem("dndInventoryData", JSON.stringify(inventoryData));
+      localStorage.setItem("dndInventoryData_v2", JSON.stringify(inventoryData));
     }
 
     // Rogue permanent/temp abilities
@@ -1028,7 +1080,7 @@
     };
 
     function loadMoneyLogs() {
-      const stored = localStorage.getItem("dndMoneyLogs");
+      const stored = localStorage.getItem("dndMoneyLogs_v2");
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
@@ -1043,32 +1095,12 @@
     let moneyLogs = loadMoneyLogs();
 
     function saveMoneyLogs() {
-      localStorage.setItem("dndMoneyLogs", JSON.stringify(moneyLogs));
-    }
-
-    // --- HP LOG DATA ---
-    function loadHPLogs() {
-      const stored = localStorage.getItem("dndHPLogs");
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          return parsed;
-        } catch {
-          return {};
-        }
-      }
-      return {};
-    }
-
-    let hpLogs = loadHPLogs();
-
-    function saveHPLogs() {
-      localStorage.setItem("dndHPLogs", JSON.stringify(hpLogs));
+      localStorage.setItem("dndMoneyLogs_v2", JSON.stringify(moneyLogs));
     }
 
     // --- STATS DATA ---
     function loadStatsData() {
-      const stored = localStorage.getItem("dndStatsData");
+      const stored = localStorage.getItem("dndStatsData_v2");
       if (stored) {
         try {
           return JSON.parse(stored);
@@ -1079,13 +1111,13 @@
       return {};
     }
 
-    let statsData = loadStatsData();
-
     function saveStatsData() {
-      localStorage.setItem("dndStatsData", JSON.stringify(statsData));
+      localStorage.setItem("dndStatsData_v2", JSON.stringify(statsData));
     }
 
-    // Ensure default entries exist
+    let statsData = loadStatsData();
+
+    // Ensure each known character has a stats entry
     ["Tim Drake", "Taegan", "Lady", "Joel", "Rogue"].forEach(name => {
       if (!statsData[name]) {
         statsData[name] = {
@@ -1101,17 +1133,19 @@
           hpMax: "",
           hpCurrent: "",
           deathWins: 0,
-          deathFails: 0
+          deathFails: 0,
+          conditions: []
         };
       }
     });
 
-    // --- CONDITIONS DATA ---
-    function loadConditionsData() {
-      const stored = localStorage.getItem("dndConditionsData");
+    // --- HP LOG DATA ---
+    function loadHPLogs() {
+      const stored = localStorage.getItem("dndHPLogs_v2");
       if (stored) {
         try {
-          return JSON.parse(stored);
+          const parsed = JSON.parse(stored);
+          return parsed;
         } catch {
           return {};
         }
@@ -1119,45 +1153,13 @@
       return {};
     }
 
-    let conditionsData = loadConditionsData(); // { characterName: [ {id, name, remainingRounds} ] }
+    let hpLogs = loadHPLogs();
 
-    function saveConditionsData() {
-      localStorage.setItem("dndConditionsData", JSON.stringify(conditionsData));
+    function saveHPLogs() {
+      localStorage.setItem("dndHPLogs_v2", JSON.stringify(hpLogs));
     }
 
-    // --- HELPERS ---
-
-    function getStrMod(name) {
-      const stats = statsData[name];
-      if (!stats || stats.str === "" || stats.str === undefined) return 0;
-      const score = parseInt(stats.str, 10);
-      if (isNaN(score)) return 0;
-      return Math.floor((score - 10) / 2);
-    }
-
-    function formatModNumber(mod) {
-      return (mod >= 0 ? "+" + mod : String(mod));
-    }
-
-    function getHPDisplay(name) {
-      const stats = statsData[name];
-      if (!stats) return "";
-      const hpMax = stats.hpMax !== undefined && stats.hpMax !== "" ? stats.hpMax : null;
-      const hpCurrent = stats.hpCurrent !== undefined && stats.hpCurrent !== "" ? stats.hpCurrent : null;
-      const ac = stats.ac !== undefined && stats.ac !== "" ? stats.ac : null;
-
-      let parts = [];
-      if (ac !== null) parts.push(`AC ${ac}`);
-      if (hpCurrent !== null && hpMax !== null) {
-        parts.push(`HP ${hpCurrent}/${hpMax}`);
-      } else if (hpCurrent !== null) {
-        parts.push(`HP ${hpCurrent}`);
-      }
-
-      if (parts.length === 0) return "";
-      return " (" + parts.join(" | ") + ")";
-    }
-
+    // --- PARSERS FOR MONEY & HP LOGS ---
     function parseMoneyLog(text) {
       const lines = text.split(/\r?\n/);
       let current = null;
@@ -1239,32 +1241,84 @@
       return { final: current, running };
     }
 
-    // Dice roller
-    function rollDie(sides) {
-      return Math.floor(Math.random() * sides) + 1;
+    // --- EFFECTS DATA (turn-based) ---
+    function loadEffectsData() {
+      const stored = localStorage.getItem("dndEffectsData_v2");
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch {
+          return {};
+        }
+      }
+      return {};
     }
 
-    function rollExpression(expr) {
-      expr = expr.replace(/\s+/g, "");
-      const match = expr.match(/^(\d*)d(\d+)([+\-]\d+)?$/i);
-      if (!match) {
-        return { error: "Invalid expression. Use NdM+K, e.g., 2d6+3." };
+    let effectsData = loadEffectsData(); // { [name]: [{id, label, remaining}] }
+
+    function saveEffectsData() {
+      localStorage.setItem("dndEffectsData_v2", JSON.stringify(effectsData));
+    }
+
+    function getEffectsFor(name) {
+      if (!effectsData[name]) effectsData[name] = [];
+      return effectsData[name];
+    }
+
+    function addEffect(name, label, duration) {
+      const list = getEffectsFor(name);
+      const id = Date.now() + "_" + Math.random().toString(16).slice(2);
+      list.push({ id, label, remaining: duration });
+      saveEffectsData();
+    }
+
+    function removeEffect(name, id) {
+      const list = getEffectsFor(name);
+      const idx = list.findIndex(e => e.id === id);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        saveEffectsData();
       }
-      const count = match[1] ? parseInt(match[1], 10) : 1;
-      const sides = parseInt(match[2], 10);
-      const mod = match[3] ? parseInt(match[3], 10) : 0;
-      if (count <= 0 || sides <= 0) {
-        return { error: "Dice and count must be positive." };
+    }
+
+    function tickEffectsForAll() {
+      let changed = false;
+      for (const name of Object.keys(effectsData)) {
+        const list = effectsData[name];
+        for (const eff of list) {
+          if (eff.remaining > 0) {
+            eff.remaining -= 1;
+            changed = true;
+          }
+        }
+        // Remove expired
+        for (let i = list.length - 1; i >= 0; i--) {
+          if (list[i].remaining <= 0) {
+            list.splice(i, 1);
+            changed = true;
+          }
+        }
       }
-      const rolls = [];
-      let total = 0;
-      for (let i = 0; i < count; i++) {
-        const r = rollDie(sides);
-        rolls.push(r);
-        total += r;
+      if (changed) saveEffectsData();
+    }
+
+    // --- MAP DATA ---
+    function loadMapData() {
+      const stored = localStorage.getItem("dndMapData_v2");
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch {
+          return {};
+        }
       }
-      total += mod;
-      return { rolls, mod, total };
+      return {};
+    }
+
+    let mapData = loadMapData(); // { [name]: {x,y} }
+
+    function saveMapData() {
+      localStorage.setItem("dndMapData_v2", JSON.stringify(mapData));
     }
 
     // --- DOM ELEMENTS ---
@@ -1281,15 +1335,13 @@
     const newInitInput = document.getElementById("new-init");
     const addCombatantBtn = document.getElementById("add-combatant-btn");
 
-    const combatPage = document.getElementById("combat-page");
+    const combatUI = document.getElementById("combat-ui");
     const basicsPage = document.getElementById("basics-page");
     const inventoryPage = document.getElementById("inventory-page");
     const statsPage = document.getElementById("stats-page");
     const moneyPage = document.getElementById("money-page");
     const hpLogPage = document.getElementById("hp-log-page");
-    const dicePage = document.getElementById("dice-page");
-    const battlemapPage = document.getElementById("battlemap-page");
-    const resolutionPage = document.getElementById("resolution-page");
+    const mapPage = document.getElementById("map-page");
 
     const showCombatBtn = document.getElementById("show-combat-btn");
     const showBasicsBtn = document.getElementById("show-basics-btn");
@@ -1297,9 +1349,7 @@
     const showStatsBtn = document.getElementById("show-stats-btn");
     const showMoneyBtn = document.getElementById("show-money-btn");
     const showHPLogBtn = document.getElementById("show-hp-log-btn");
-    const showDiceBtn = document.getElementById("show-dice-btn");
-    const showBattlemapBtn = document.getElementById("show-battlemap-btn");
-    const showResolutionBtn = document.getElementById("show-resolution-btn");
+    const showMapBtn = document.getElementById("show-map-btn");
 
     const inventoryCharacterSelect = document.getElementById("inventory-character-select");
     const inventoryContent = document.getElementById("inventory-content");
@@ -1313,40 +1363,70 @@
     const hpCharacterSelect = document.getElementById("hp-character-select");
     const hpContent = document.getElementById("hp-content");
 
-    const roundDisplay = document.getElementById("round-display");
+    const effectsListDiv = document.getElementById("effects-list");
+    const newEffectNameInput = document.getElementById("new-effect-name");
+    const newEffectDurationInput = document.getElementById("new-effect-duration");
+    const addEffectBtn = document.getElementById("add-effect-btn");
 
-    // Conditions panel
-    const conditionsCharacterSelect = document.getElementById("conditions-character-select");
-    const conditionNameInput = document.getElementById("condition-name-input");
-    const conditionRoundsInput = document.getElementById("condition-rounds-input");
-    const addConditionBtn = document.getElementById("add-condition-btn");
-    const conditionsList = document.getElementById("conditions-list");
+    const diceButtons = document.querySelectorAll(".dice-btn");
+    const customDiceInput = document.getElementById("custom-dice-input");
+    const rollCustomBtn = document.getElementById("roll-custom-btn");
+    const diceResultsDiv = document.getElementById("dice-results");
+    const diceVisual = document.getElementById("dice-visual");
 
-    // Dice roller
-    const diceExpressionInput = document.getElementById("dice-expression");
-    const rollDiceBtn = document.getElementById("roll-dice-btn");
-    const diceQuickButtons = document.querySelectorAll("#dice-roller-quick button");
-    const diceOutput = document.getElementById("dice-roller-output");
-
-    // Battle map
-    const battleMapGrid = document.getElementById("battle-map-grid");
-    const tokenList = document.getElementById("token-list");
-
-    // Resolution panel
-    const resAttackerSelect = document.getElementById("res-attacker-select");
-    const resAttackSelect = document.getElementById("res-attack-select");
-    const resTargetSelect = document.getElementById("res-target-select");
-    const resTargetACInput = document.getElementById("res-target-ac");
-    const resAttackRollInput = document.getElementById("res-attack-roll");
-    const resDamageModInput = document.getElementById("res-damage-mod");
-    const resConditionNameInput = document.getElementById("res-condition-name");
-    const resConditionRoundsInput = document.getElementById("res-condition-rounds");
-    const resResolveBtn = document.getElementById("res-resolve-btn");
-    const resolutionLog = document.getElementById("resolution-log");
+    const gridDiv = document.getElementById("grid");
+    const mapTokenSelect = document.getElementById("map-token-select");
+    const placeTokenBtn = document.getElementById("place-token-btn");
+    const moveUpBtn = document.getElementById("move-up-btn");
+    const moveDownBtn = document.getElementById("move-down-btn");
+    const moveLeftBtn = document.getElementById("move-left-btn");
+    const moveRightBtn = document.getElementById("move-right-btn");
+    const removeTokenBtn = document.getElementById("remove-token-btn");
 
     let currentMenu = "actions";
     let currentTurnIndex = 0;
-    let currentRound = 1;
+
+    // --- CONDITIONS LIST ---
+    const ALL_CONDITIONS = [
+      "Blinded",
+      "Charmed",
+      "Deafened",
+      "Frightened",
+      "Grappled",
+      "Incapacitated",
+      "Invisible",
+      "Paralyzed",
+      "Petrified",
+      "Poisoned",
+      "Prone",
+      "Restrained",
+      "Stunned",
+      "Unconscious"
+    ];
+
+    // --- HELPERS ---
+    function getStrMod(name) {
+      const stats = statsData[name];
+      if (!stats || stats.str === "" || stats.str === undefined || stats.str === null) return 0;
+      const score = parseInt(stats.str, 10);
+      if (isNaN(score)) return 0;
+      return Math.floor((score - 10) / 2);
+    }
+
+    function formatModNumber(mod) {
+      if (mod === 0) return "";
+      return mod > 0 ? `+${mod}` : `${mod}`;
+    }
+
+    function getHPDisplay(name) {
+      const stats = statsData[name];
+      if (!stats) return "";
+      const cur = stats.hpCurrent || "";
+      const max = stats.hpMax || "";
+      if (!cur && !max) return "";
+      if (!max) return ` (HP: ${cur})`;
+      return ` (HP: ${cur}/${max})`;
+    }
 
     // --- INIT CHARACTER SELECT ---
     function initCharacterSelect() {
@@ -1412,59 +1492,69 @@
       renderHPLog();
     }
 
-    // --- INIT CONDITIONS SELECT ---
-    function initConditionsSelect() {
-      const names = ["Tim Drake", "Taegan", "Lady", "Joel", "Rogue"];
-      names.forEach(name => {
+    // --- INIT MAP GRID (20x20) ---
+    function initGrid() {
+      gridDiv.innerHTML = "";
+      for (let y = 0; y < 20; y++) {
+        for (let x = 0; x < 20; x++) {
+          const cell = document.createElement("div");
+          cell.className = "grid-cell";
+          cell.dataset.x = x;
+          cell.dataset.y = y;
+          cell.addEventListener("click", () => {
+            const name = mapTokenSelect.value;
+            if (!name) return;
+            mapData[name] = { x, y };
+            saveMapData();
+            renderGridTokens();
+          });
+          gridDiv.appendChild(cell);
+        }
+      }
+      renderGridTokens();
+    }
+
+    function initMapTokenSelect() {
+      mapTokenSelect.innerHTML = "";
+      const names = combatants.map(c => c.name);
+      const unique = [...new Set(names)];
+      unique.forEach(name => {
         const opt = document.createElement("option");
         opt.value = name;
         opt.textContent = name;
-        conditionsCharacterSelect.appendChild(opt);
-      });
-      conditionsCharacterSelect.value = "Tim Drake";
-      renderConditionsList();
-    }
-
-    // --- INIT RESOLUTION SELECTS ---
-    function initResolutionSelects() {
-      const names = ["Tim Drake", "Taegan", "Lady", "Joel", "Rogue"];
-      names.forEach(name => {
-        const opt1 = document.createElement("option");
-        opt1.value = name;
-        opt1.textContent = name;
-        resAttackerSelect.appendChild(opt1);
-
-        const opt2 = document.createElement("option");
-        opt2.value = name;
-        opt2.textContent = name;
-        resTargetSelect.appendChild(opt2);
-      });
-      resAttackerSelect.value = "Tim Drake";
-      resTargetSelect.value = "Rogue";
-      updateResolutionAttacks();
-      updateResolutionTargetAC();
-    }
-
-    function updateResolutionAttacks() {
-      const attacker = resAttackerSelect.value;
-      resAttackSelect.innerHTML = "";
-      const data = characters[attacker];
-      if (!data) return;
-      const list = data.actions || [];
-      list.forEach(action => {
-        const opt = document.createElement("option");
-        opt.value = action.name;
-        opt.textContent = action.name;
-        resAttackSelect.appendChild(opt);
+        mapTokenSelect.appendChild(opt);
       });
     }
 
-    function updateResolutionTargetAC() {
-      const target = resTargetSelect.value;
-      const stats = statsData[target];
-      if (stats && stats.ac !== undefined && stats.ac !== "") {
-        resTargetACInput.value = stats.ac;
+    function renderGridTokens() {
+      const cells = gridDiv.querySelectorAll(".grid-cell");
+      cells.forEach(cell => {
+        const token = cell.querySelector(".grid-token");
+        if (token) token.remove();
+      });
+
+      for (const [name, pos] of Object.entries(mapData)) {
+        if (pos && typeof pos.x === "number" && typeof pos.y === "number") {
+          const selector = `.grid-cell[data-x="${pos.x}"][data-y="${pos.y}"]`;
+          const cell = gridDiv.querySelector(selector);
+          if (cell) {
+            const token = document.createElement("div");
+            token.className = "grid-token";
+            token.textContent = name;
+            cell.appendChild(token);
+          }
+        }
       }
+    }
+
+    function moveToken(name, dx, dy) {
+      if (!mapData[name]) return;
+      let { x, y } = mapData[name];
+      x = Math.max(0, Math.min(19, x + dx));
+      y = Math.max(0, Math.min(19, y + dy));
+      mapData[name] = { x, y };
+      saveMapData();
+      renderGridTokens();
     }
 
     // --- RENDER TURN ORDER ---
@@ -1474,17 +1564,13 @@
         const li = document.createElement("li");
 
         const nameSpan = document.createElement("span");
-        const hpAC = getHPDisplay(c.name);
-        nameSpan.textContent = c.name + hpAC;
+        nameSpan.textContent = c.name;
         li.appendChild(nameSpan);
 
-        const rightSpan = document.createElement("span");
-        rightSpan.style.display = "flex";
-        rightSpan.style.alignItems = "center";
         const initSpan = document.createElement("span");
         initSpan.className = "init-value";
         initSpan.textContent = c.initiative;
-        rightSpan.appendChild(initSpan);
+        li.appendChild(initSpan);
 
         const removeBtn = document.createElement("button");
         removeBtn.className = "remove-btn";
@@ -1494,15 +1580,7 @@
           e.stopPropagation();
           removeCombatant(index);
         });
-        rightSpan.appendChild(removeBtn);
-
-        li.appendChild(rightSpan);
-
-        li.addEventListener("click", () => {
-          currentTurnIndex = index;
-          syncActiveCharacterToTurn();
-          renderTurnOrder();
-        });
+        li.appendChild(removeBtn);
 
         if (index === currentTurnIndex) {
           li.classList.add("active");
@@ -1513,7 +1591,13 @@
 
     function removeCombatant(index) {
       if (combatants.length === 0) return;
-      combatants.splice(index, 1);
+      const removed = combatants.splice(index, 1)[0];
+
+      if (removed && mapData[removed.name]) {
+        delete mapData[removed.name];
+        saveMapData();
+        renderGridTokens();
+      }
 
       if (combatants.length === 0) {
         currentTurnIndex = 0;
@@ -1534,6 +1618,7 @@
 
       syncActiveCharacterToTurn();
       renderTurnOrder();
+      initMapTokenSelect();
     }
 
     // --- SORT BY INITIATIVE (HIGH TO LOW) ---
@@ -1542,49 +1627,7 @@
       currentTurnIndex = 0;
       syncActiveCharacterToTurn();
       renderTurnOrder();
-    }
-
-    // --- ROUND TRACKER & TURN ADVANCE ---
-    function updateRoundDisplay() {
-      roundDisplay.textContent = "Round: " + currentRound;
-    }
-
-    function advanceTurn() {
-      if (combatants.length === 0) return;
-      const prevIndex = currentTurnIndex;
-      currentTurnIndex = (currentTurnIndex + 1) % combatants.length;
-      if (currentTurnIndex === 0 && prevIndex !== 0) {
-        currentRound += 1;
-        updateRoundDisplay();
-        tickConditions();
-      }
-      syncActiveCharacterToTurn();
-      renderTurnOrder();
-    }
-
-    function tickConditions() {
-      let changed = false;
-      Object.keys(conditionsData).forEach(name => {
-        const list = conditionsData[name] || [];
-        const newList = [];
-        list.forEach(cond => {
-          if (cond.remainingRounds !== null && cond.remainingRounds !== undefined) {
-            const newVal = cond.remainingRounds - 1;
-            if (newVal > 0) {
-              newList.push({ ...cond, remainingRounds: newVal });
-            } else {
-              changed = true;
-            }
-          } else {
-            newList.push(cond);
-          }
-        });
-        conditionsData[name] = newList;
-      });
-      if (changed) {
-        saveConditionsData();
-        renderConditionsList();
-      }
+      initMapTokenSelect();
     }
 
     // --- SYNC ACTIVE CHARACTER WITH CURRENT TURN ---
@@ -1597,9 +1640,10 @@
         charSelect.value = name;
         updateCharacterDisplay();
       } else {
-        charName.textContent = name + getHPDisplay(name);
+        charName.textContent = name;
         optionsList.innerHTML = "";
         detailsBox.textContent = "This combatant has no predefined actions in the menu. Use your DM brain. 🙂";
+        renderEffectsFor(name);
       }
     }
 
@@ -1608,6 +1652,7 @@
       const name = charSelect.value;
       charName.textContent = name + getHPDisplay(name);
       renderOptions();
+      renderEffectsFor(name);
     }
 
     // --- RENDER OPTIONS FOR CURRENT MENU ---
@@ -1731,47 +1776,10 @@
               html += `\n\n<a href="${option.url}" target="_blank">Open details</a>`;
             }
             detailsBox.innerHTML = html.replace(/\n/g, "<br>");
-
-            // Attach quick attack automation for actions that look like attacks
-            if (currentMenu === "actions") {
-              showQuickAttackPanel(name, option);
-            }
           });
           optionsList.appendChild(btn);
         });
       }
-    }
-
-    // Quick attack panel (per-action)
-    function showQuickAttackPanel(attackerName, action) {
-      const container = document.createElement("div");
-      container.style.marginTop = "8px";
-      container.style.borderTop = "1px solid #333";
-      container.style.paddingTop = "6px";
-      container.innerHTML = `<span class="small-label">Quick attack automation for ${attackerName} - ${action.name}:</span><br>`;
-
-      const targetSelect = document.createElement("select");
-      ["Tim Drake", "Taegan", "Lady", "Joel", "Rogue"].forEach(name => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        targetSelect.appendChild(opt);
-      });
-      container.appendChild(targetSelect);
-
-      const applyBtn = document.createElement("button");
-      applyBtn.textContent = "Resolve vs target";
-      applyBtn.style.marginLeft = "6px";
-      container.appendChild(applyBtn);
-
-      applyBtn.addEventListener("click", () => {
-        const target = targetSelect.value;
-        const result = resolveAttack(attackerName, action, target, null, 0, null, null, true);
-        detailsBox.innerHTML += "<br><br>" + result.replace(/\n/g, "<br>");
-      });
-
-      detailsBox.appendChild(document.createElement("br"));
-      detailsBox.appendChild(container);
     }
 
     // --- INVENTORY RENDERING ---
@@ -1911,8 +1919,11 @@
         hpMax: "",
         hpCurrent: "",
         deathWins: 0,
-        deathFails: 0
+        deathFails: 0,
+        conditions: []
       };
+
+      if (!data.conditions) data.conditions = [];
 
       statsContent.innerHTML = "";
 
@@ -1944,13 +1955,6 @@
           if (key === "hpMax" || key === "hpCurrent") {
             if (charSelect.value === name) {
               updateCharacterDisplay();
-              renderTurnOrder();
-            }
-          }
-          if (key === "ac") {
-            if (charSelect.value === name) {
-              updateCharacterDisplay();
-              renderTurnOrder();
             }
           }
         });
@@ -1990,12 +1994,6 @@
         input.addEventListener("input", () => {
           statsData[name][key] = input.value === "" ? "" : parseInt(input.value, 10);
           saveStatsData();
-          if (key === "hpMax" || key === "hpCurrent" || key === "ac") {
-            if (charSelect.value === name) {
-              updateCharacterDisplay();
-              renderTurnOrder();
-            }
-          }
         });
         row.appendChild(input);
 
@@ -2021,7 +2019,6 @@
         saveStatsData();
         if (charSelect.value === name) {
           updateCharacterDisplay();
-          renderTurnOrder();
         }
       });
       hpRow.appendChild(hpInput);
@@ -2065,6 +2062,42 @@
 
       section.appendChild(deathRow);
 
+      // Conditions tracker
+      const condLabel = document.createElement("div");
+      condLabel.className = "stats-label";
+      condLabel.textContent = "Conditions:";
+      section.appendChild(condLabel);
+
+      const condContainer = document.createElement("div");
+      condContainer.className = "conditions-list";
+
+      ALL_CONDITIONS.forEach(cond => {
+        const id = `cond-${name}-${cond}`;
+        const wrapper = document.createElement("label");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.id = id;
+        checkbox.checked = data.conditions.includes(cond);
+        checkbox.addEventListener("change", () => {
+          const list = statsData[name].conditions || [];
+          const idx = list.indexOf(cond);
+          if (checkbox.checked && idx === -1) {
+            list.push(cond);
+          } else if (!checkbox.checked && idx !== -1) {
+            list.splice(idx, 1);
+          }
+          statsData[name].conditions = list;
+          saveStatsData();
+        });
+        wrapper.appendChild(checkbox);
+        const span = document.createElement("span");
+        span.textContent = " " + cond;
+        wrapper.appendChild(span);
+        condContainer.appendChild(wrapper);
+      });
+
+      section.appendChild(condContainer);
+
       statsContent.appendChild(section);
     }
 
@@ -2093,7 +2126,6 @@
       finalValue.textContent = parsed.final !== null ? parsed.final : "(no valid math yet)";
       section.appendChild(finalValue);
 
-      // Sync to inventory money (display-only)
       if (parsed.final !== null && inventoryData[name]) {
         inventoryData[name].money = String(parsed.final);
         saveInventoryData();
@@ -2154,7 +2186,6 @@
       finalValue.textContent = parsed.final !== null ? parsed.final : "(no valid math yet)";
       section.appendChild(finalValue);
 
-      // Sync to stats current HP
       if (parsed.final !== null && statsData[name]) {
         statsData[name].hpCurrent = String(parsed.final);
         saveStatsData();
@@ -2163,7 +2194,6 @@
         }
         if (charSelect.value === name) {
           updateCharacterDisplay();
-          renderTurnOrder();
         }
       }
 
@@ -2194,350 +2224,176 @@
       hpContent.appendChild(section);
     }
 
-    // --- CONDITIONS RENDERING ---
-    function renderConditionsList() {
-      const name = conditionsCharacterSelect.value;
-      const list = conditionsData[name] || [];
-      conditionsList.innerHTML = "";
+    // --- EFFECTS RENDERING ---
+    function renderEffectsFor(name) {
+      const list = getEffectsFor(name);
+      effectsListDiv.innerHTML = "";
       if (list.length === 0) {
-        conditionsList.textContent = "(no active conditions)";
+        const msg = document.createElement("div");
+        msg.className = "small-label";
+        msg.textContent = "(no active effects)";
+        effectsListDiv.appendChild(msg);
         return;
       }
-      list.forEach(cond => {
+
+      list.forEach(eff => {
         const row = document.createElement("div");
-        row.className = "condition-item";
-        const label = document.createElement("span");
-        label.textContent = `${cond.name} (rounds left: ${cond.remainingRounds})`;
-        row.appendChild(label);
+        row.className = "effect-row";
+
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = `${eff.label} — ${eff.remaining} turn(s) left`;
+        row.appendChild(labelSpan);
+
+        const minusBtn = document.createElement("button");
+        minusBtn.textContent = "-1";
+        minusBtn.addEventListener("click", () => {
+          if (eff.remaining > 0) eff.remaining -= 1;
+          if (eff.remaining <= 0) {
+            removeEffect(name, eff.id);
+          } else {
+            saveEffectsData();
+          }
+          renderEffectsFor(name);
+        });
+        row.appendChild(minusBtn);
+
         const removeBtn = document.createElement("button");
-        removeBtn.textContent = "Remove";
+        removeBtn.textContent = "✖";
         removeBtn.addEventListener("click", () => {
-          conditionsData[name] = list.filter(c => c.id !== cond.id);
-          saveConditionsData();
-          renderConditionsList();
+          removeEffect(name, eff.id);
+          renderEffectsFor(name);
         });
         row.appendChild(removeBtn);
-        conditionsList.appendChild(row);
-      });
-    }
 
-    function addCondition(characterName, conditionName, rounds) {
-      if (!conditionsData[characterName]) {
-        conditionsData[characterName] = [];
-      }
-      const id = Date.now() + "_" + Math.random().toString(16).slice(2);
-      conditionsData[characterName].push({
-        id,
-        name: conditionName,
-        remainingRounds: rounds
+        effectsListDiv.appendChild(row);
       });
-      saveConditionsData();
-      if (conditionsCharacterSelect.value === characterName) {
-        renderConditionsList();
-      }
     }
 
     // --- VIEW SWITCHING ---
-    function hideAllPages() {
-      combatPage.style.display = "none";
+    function showCombatView() {
+      combatUI.style.display = "block";
       basicsPage.style.display = "none";
       inventoryPage.style.display = "none";
       statsPage.style.display = "none";
       moneyPage.style.display = "none";
       hpLogPage.style.display = "none";
-      dicePage.style.display = "none";
-      battlemapPage.style.display = "none";
-      resolutionPage.style.display = "none";
-    }
-
-    function showCombatView() {
-      hideAllPages();
-      combatPage.style.display = "block";
+      mapPage.style.display = "none";
     }
 
     function showBasicsView() {
-      hideAllPages();
+      combatUI.style.display = "none";
       basicsPage.style.display = "block";
+      inventoryPage.style.display = "none";
+      statsPage.style.display = "none";
+      moneyPage.style.display = "none";
+      hpLogPage.style.display = "none";
+      mapPage.style.display = "none";
     }
 
     function showInventoryView() {
-      hideAllPages();
+      combatUI.style.display = "none";
+      basicsPage.style.display = "none";
       inventoryPage.style.display = "block";
+      statsPage.style.display = "none";
+      moneyPage.style.display = "none";
+      hpLogPage.style.display = "none";
+      mapPage.style.display = "none";
     }
 
     function showStatsView() {
-      hideAllPages();
+      combatUI.style.display = "none";
+      basicsPage.style.display = "none";
+      inventoryPage.style.display = "none";
       statsPage.style.display = "block";
+      moneyPage.style.display = "none";
+      hpLogPage.style.display = "none";
+      mapPage.style.display = "none";
     }
 
     function showMoneyView() {
-      hideAllPages();
+      combatUI.style.display = "none";
+      basicsPage.style.display = "none";
+      inventoryPage.style.display = "none";
+      statsPage.style.display = "none";
       moneyPage.style.display = "block";
+      hpLogPage.style.display = "none";
+      mapPage.style.display = "none";
     }
 
     function showHPLogView() {
-      hideAllPages();
+      combatUI.style.display = "none";
+      basicsPage.style.display = "none";
+      inventoryPage.style.display = "none";
+      statsPage.style.display = "none";
+      moneyPage.style.display = "none";
       hpLogPage.style.display = "block";
+      mapPage.style.display = "none";
     }
 
-    function showDiceView() {
-      hideAllPages();
-      dicePage.style.display = "block";
+    function showMapView() {
+      combatUI.style.display = "none";
+      basicsPage.style.display = "none";
+      inventoryPage.style.display = "none";
+      statsPage.style.display = "none";
+      moneyPage.style.display = "none";
+      hpLogPage.style.display = "none";
+      mapPage.style.display = "block";
+      initMapTokenSelect();
+      renderGridTokens();
     }
 
-    function showBattlemapView() {
-      hideAllPages();
-      battlemapPage.style.display = "block";
+    // --- DICE ROLLER + ANIMATION ---
+    function rollDie(sides) {
+      return Math.floor(Math.random() * sides) + 1;
     }
 
-    function showResolutionView() {
-      hideAllPages();
-      resolutionPage.style.display = "block";
+    function appendDiceResult(text) {
+      const now = new Date();
+      const time = now.toLocaleTimeString();
+      diceResultsDiv.textContent = `[${time}] ${text}\n` + diceResultsDiv.textContent;
     }
 
-    // --- ACCORDION ---
-    const accordionHeaders = document.querySelectorAll(".accordion-header");
-    accordionHeaders.forEach(header => {
-      header.addEventListener("click", () => {
-        const content = header.nextElementSibling;
-        const isOpen = content.style.display === "block";
-        content.style.display = isOpen ? "none" : "block";
-      });
-    });
+    function animateDice(callback) {
+      diceVisual.classList.add("rolling");
+      setTimeout(() => {
+        diceVisual.classList.remove("rolling");
+        if (callback) callback();
+      }, 500);
+    }
 
-    // --- DICE ROLLER EVENTS ---
-    rollDiceBtn.addEventListener("click", () => {
-      const expr = diceExpressionInput.value.trim();
-      const result = rollExpression(expr);
-      if (result.error) {
-        diceOutput.textContent = result.error;
-      } else {
-        diceOutput.textContent =
-          `Rolls: ${result.rolls.join(", ")}\nModifier: ${result.mod}\nTotal: ${result.total}`;
-      }
-    });
-
-    diceQuickButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        const expr = btn.dataset.dice;
-        diceExpressionInput.value = expr;
-        const result = rollExpression(expr);
-        if (result.error) {
-          diceOutput.textContent = result.error;
-        } else {
-          diceOutput.textContent =
-            `Rolls: ${result.rolls.join(", ")}\nModifier: ${result.mod}\nTotal: ${result.total}`;
-        }
-      });
-    });
-
-    // --- BATTLE MAP INIT ---
-    function initBattleMap() {
-      battleMapGrid.innerHTML = "";
-      for (let i = 0; i < 100; i++) {
-        const cell = document.createElement("div");
-        cell.className = "grid-cell";
-        battleMapGrid.appendChild(cell);
-      }
-
-      let draggingToken = null;
-      let offsetX = 0;
-      let offsetY = 0;
-
-      battleMapGrid.addEventListener("mousedown", (e) => {
-        if (e.target.classList.contains("token")) {
-          draggingToken = e.target;
-          const rect = draggingToken.getBoundingClientRect();
-          offsetX = e.clientX - rect.left;
-          offsetY = e.clientY - rect.top;
-        }
-      });
-
-      document.addEventListener("mousemove", (e) => {
-        if (!draggingToken) return;
-        const gridRect = battleMapGrid.getBoundingClientRect();
-        let x = e.clientX - gridRect.left - offsetX;
-        let y = e.clientY - gridRect.top - offsetY;
-        x = Math.max(0, Math.min(gridRect.width - draggingToken.offsetWidth, x));
-        y = Math.max(0, Math.min(gridRect.height - draggingToken.offsetHeight, y));
-        draggingToken.style.left = x + "px";
-        draggingToken.style.top = y + "px";
-      });
-
-      document.addEventListener("mouseup", () => {
-        draggingToken = null;
-      });
-
-      tokenList.querySelectorAll("button[data-token]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const name = btn.dataset.token;
-          addTokenToMap(name);
-        });
+    function rollSimpleDie(label) {
+      const sides = parseInt(label.slice(1), 10);
+      animateDice(() => {
+        const result = rollDie(sides);
+        appendDiceResult(`${label}: ${result}`);
       });
     }
 
-    function addTokenToMap(name) {
-      const token = document.createElement("div");
-      token.className = "token";
-      token.textContent = name;
-      token.style.left = "5px";
-      token.style.top = "5px";
-      battleMapGrid.appendChild(token);
-    }
-
-    // --- CONDITIONS EVENTS ---
-    conditionsCharacterSelect.addEventListener("change", renderConditionsList);
-    addConditionBtn.addEventListener("click", () => {
-      const name = conditionsCharacterSelect.value;
-      const condName = conditionNameInput.value.trim();
-      const rounds = parseInt(conditionRoundsInput.value, 10);
-      if (!condName || isNaN(rounds) || rounds <= 0) {
-        alert("Enter a condition name and a positive number of rounds.");
+    function rollCustomFormula(formula) {
+      const match = formula.trim().match(/^(\d*)d(\d+)([+\-]\d+)?$/i);
+      if (!match) {
+        appendDiceResult(`Invalid formula: "${formula}"`);
         return;
       }
-      addCondition(name, condName, rounds);
-      conditionNameInput.value = "";
-      conditionRoundsInput.value = "";
-    });
+      const count = match[1] ? parseInt(match[1], 10) : 1;
+      const sides = parseInt(match[2], 10);
+      const modStr = match[3] || "";
+      const mod = modStr ? parseInt(modStr, 10) : 0;
 
-    // --- RESOLUTION PANEL LOGIC ---
-    resAttackerSelect.addEventListener("change", () => {
-      updateResolutionAttacks();
-    });
-
-    resTargetSelect.addEventListener("change", () => {
-      updateResolutionTargetAC();
-    });
-
-    resResolveBtn.addEventListener("click", () => {
-      const attacker = resAttackerSelect.value;
-      const attackName = resAttackSelect.value;
-      const target = resTargetSelect.value;
-      const targetAC = resTargetACInput.value ? parseInt(resTargetACInput.value, 10) : null;
-      const overrideRoll = resAttackRollInput.value ? parseInt(resAttackRollInput.value, 10) : null;
-      const dmgMod = resDamageModInput.value ? parseInt(resDamageModInput.value, 10) : 0;
-      const condName = resConditionNameInput.value.trim() || null;
-      const condRounds = resConditionRoundsInput.value ? parseInt(resConditionRoundsInput.value, 10) : null;
-
-      const data = characters[attacker];
-      if (!data) {
-        alert("Attacker has no defined actions.");
-        return;
-      }
-      const action = (data.actions || []).find(a => a.name === attackName);
-      if (!action) {
-        alert("Attack not found for attacker.");
-        return;
-      }
-
-      const result = resolveAttack(attacker, action, target, targetAC, dmgMod, condName, condRounds, false, overrideRoll);
-      resolutionLog.textContent = result + "\n\n" + (resolutionLog.textContent || "");
-    });
-
-    // --- ATTACK RESOLUTION CORE ---
-    function resolveAttack(attackerName, action, targetName, targetAC, extraDamageMod, condName, condRounds, quickMode = false, overrideRoll = null) {
-      const attackerStats = statsData[attackerName] || {};
-      const targetStats = statsData[targetName] || {};
-      const strMod = getStrMod(attackerName);
-      const attackMod = strMod; // simple assumption
-
-      const d20 = overrideRoll !== null ? overrideRoll : rollDie(20);
-      const totalAttack = d20 + attackMod;
-
-      if (targetAC === null || targetAC === undefined) {
-        if (targetStats.ac !== undefined && targetStats.ac !== "") {
-          targetAC = parseInt(targetStats.ac, 10);
+      animateDice(() => {
+        let rolls = [];
+        let total = 0;
+        for (let i = 0; i < count; i++) {
+          const r = rollDie(sides);
+          rolls.push(r);
+          total += r;
         }
-      }
+        total += mod;
 
-      let log = `Attack: ${attackerName} uses ${action.name} on ${targetName}\n`;
-      log += `Attack roll: d20 (${d20}) + ${attackMod} = ${totalAttack}\n`;
-
-      let hit = true;
-      if (targetAC !== null && !isNaN(targetAC)) {
-        log += `Target AC: ${targetAC}\n`;
-        if (totalAttack >= targetAC) {
-          log += `Result: HIT\n`;
-          hit = true;
-        } else {
-          log += `Result: MISS\n`;
-          hit = false;
-        }
-      } else {
-        log += `Target AC unknown; treating as a hit (manual adjudication).\n`;
-        hit = true;
-      }
-
-      if (!hit) {
-        return log;
-      }
-
-      // Damage
-      let baseDice = action.baseDice || null;
-      if (!baseDice && action.text) {
-        const dmgMatch = action.text.match(/(\d+)d(\d+)/i);
-        if (dmgMatch) {
-          baseDice = dmgMatch[0];
-        }
-      }
-
-      let damageTotal = 0;
-      let damageRolls = [];
-      if (baseDice) {
-        const expr = baseDice + (action.strBased ? formatModNumber(strMod) : "");
-        const parsed = rollExpression(expr);
-        if (parsed.error) {
-          log += `Damage: could not parse damage expression (${expr}).\n`;
-        } else {
-          damageTotal = parsed.total + (extraDamageMod || 0);
-          damageRolls = parsed.rolls;
-          log += `Damage roll: ${expr}${extraDamageMod ? (extraDamageMod >= 0 ? "+" + extraDamageMod : extraDamageMod) : ""}\n`;
-          log += `  Rolls: ${parsed.rolls.join(", ")}\n`;
-          log += `  Total damage: ${damageTotal}\n`;
-        }
-      } else {
-        log += `Damage: no base damage dice found; handle manually.\n`;
-      }
-
-      // Apply damage to target HP
-      if (damageTotal > 0) {
-        const hpCurrentStr = targetStats.hpCurrent !== undefined && targetStats.hpCurrent !== "" ? targetStats.hpCurrent : null;
-        let hpCurrent = hpCurrentStr !== null ? parseInt(hpCurrentStr, 10) : null;
-        if (hpCurrent !== null && !isNaN(hpCurrent)) {
-          const before = hpCurrent;
-          hpCurrent = hpCurrent - damageTotal;
-          statsData[targetName].hpCurrent = String(hpCurrent);
-          saveStatsData();
-          if (statsCharacterSelect.value === targetName) {
-            renderStats();
-          }
-          if (charSelect.value === targetName) {
-            updateCharacterDisplay();
-          }
-          renderTurnOrder();
-
-          log += `HP: ${targetName} ${before} - ${damageTotal} = ${hpCurrent}\n`;
-
-          // Append to HP log
-          const existingLog = hpLogs[targetName] || "";
-          const newLine = `${before} - ${damageTotal} = ${hpCurrent} (${attackerName} ${action.name})`;
-          hpLogs[targetName] = existingLog ? existingLog + "\n" + newLine : newLine;
-          saveHPLogs();
-          if (hpCharacterSelect.value === targetName) {
-            renderHPLog();
-          }
-        } else {
-          log += `HP: target current HP unknown; damage not auto-applied.\n`;
-        }
-      }
-
-      // Apply condition
-      if (condName && condRounds && condRounds > 0) {
-        addCondition(targetName, condName, condRounds);
-        log += `Condition applied: ${condName} to ${targetName} for ${condRounds} rounds.\n`;
-      }
-
-      return log;
+        const rollsText = rolls.join(", ");
+        const modText = modStr ? ` ${modStr}` : "";
+        appendDiceResult(`${formula}: [${rollsText}]${modText} = ${total}`);
+      });
     }
 
     // --- EVENT LISTENERS ---
@@ -2551,7 +2407,12 @@
     });
 
     nextTurnBtn.addEventListener("click", () => {
-      advanceTurn();
+      if (combatants.length === 0) return;
+      currentTurnIndex = (currentTurnIndex + 1) % combatants.length;
+      tickEffectsForAll();
+      syncActiveCharacterToTurn();
+      renderTurnOrder();
+      renderEffectsFor(charSelect.value);
     });
 
     sortInitBtn.addEventListener("click", () => {
@@ -2579,14 +2440,82 @@
     showStatsBtn.addEventListener("click", showStatsView);
     showMoneyBtn.addEventListener("click", showMoneyView);
     showHPLogBtn.addEventListener("click", showHPLogView);
-    showDiceBtn.addEventListener("click", showDiceView);
-    showBattlemapBtn.addEventListener("click", showBattlemapView);
-    showResolutionBtn.addEventListener("click", showResolutionView);
+    showMapBtn.addEventListener("click", showMapView);
 
     inventoryCharacterSelect.addEventListener("change", renderInventory);
     statsCharacterSelect.addEventListener("change", renderStats);
     moneyCharacterSelect.addEventListener("change", renderMoney);
     hpCharacterSelect.addEventListener("change", renderHPLog);
+
+    addEffectBtn.addEventListener("click", () => {
+      const name = charSelect.value;
+      const label = newEffectNameInput.value.trim();
+      const duration = parseInt(newEffectDurationInput.value, 10);
+      if (!label || isNaN(duration) || duration <= 0) {
+        alert("Enter an effect name and a positive number of turns.");
+        return;
+      }
+      addEffect(name, label, duration);
+      newEffectNameInput.value = "";
+      newEffectDurationInput.value = "";
+      renderEffectsFor(name);
+    });
+
+    diceButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const dice = btn.dataset.dice;
+        rollSimpleDie(dice);
+      });
+    });
+
+    rollCustomBtn.addEventListener("click", () => {
+      const formula = customDiceInput.value;
+      if (!formula.trim()) return;
+      rollCustomFormula(formula);
+      customDiceInput.value = "";
+    });
+
+    placeTokenBtn.addEventListener("click", () => {
+      const name = mapTokenSelect.value;
+      if (!name) return;
+      mapData[name] = { x: 0, y: 0 };
+      saveMapData();
+      renderGridTokens();
+    });
+
+    moveUpBtn.addEventListener("click", () => {
+      const name = mapTokenSelect.value;
+      if (!name) return;
+      moveToken(name, 0, -1);
+    });
+
+    moveDownBtn.addEventListener("click", () => {
+      const name = mapTokenSelect.value;
+      if (!name) return;
+      moveToken(name, 0, 1);
+    });
+
+    moveLeftBtn.addEventListener("click", () => {
+      const name = mapTokenSelect.value;
+      if (!name) return;
+      moveToken(name, -1, 0);
+    });
+
+    moveRightBtn.addEventListener("click", () => {
+      const name = mapTokenSelect.value;
+      if (!name) return;
+      moveToken(name, 1, 0);
+    });
+
+    removeTokenBtn.addEventListener("click", () => {
+      const name = mapTokenSelect.value;
+      if (!name) return;
+      if (mapData[name]) {
+        delete mapData[name];
+        saveMapData();
+        renderGridTokens();
+      }
+    });
 
     // --- INITIAL SETUP ---
     initCharacterSelect();
@@ -2594,13 +2523,11 @@
     initStatsSelect();
     initMoneySelect();
     initHPSelect();
-    initConditionsSelect();
-    initResolutionSelects();
-    initBattleMap();
+    initGrid();
     sortByInitiative();
     renderTurnOrder();
-    updateRoundDisplay();
     showCombatView();
+    renderEffectsFor(charSelect.value);
   </script>
 </body>
 </html>
