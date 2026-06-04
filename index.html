@@ -5,767 +5,694 @@
   <title>D&D Combat Helper</title>
   <style>
     body {
-      font-family: Arial, sans-serif;
-      background: #111;
-      color: #f5f5f5;
       margin: 0;
-      padding: 0;
+      font-family: system-ui, sans-serif;
+      background: #111;
+      color: #eee;
       display: flex;
       height: 100vh;
     }
 
+    /* Sidebar */
     #sidebar {
-      width: 280px;
-      background: #1b1b1b;
-      padding: 16px;
+      width: 260px;
+      background: #181818;
+      border-right: 1px solid #333;
+      padding: 10px;
       box-sizing: border-box;
-      border-right: 2px solid #333;
       overflow-y: auto;
     }
 
+    .accordion-section {
+      margin-bottom: 10px;
+      border: 1px solid #333;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .accordion-header {
+      background: #222;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .accordion-header span {
+      pointer-events: none;
+    }
+
+    .accordion-content {
+      display: none;
+      background: #151515;
+      padding: 6px 8px;
+    }
+
+    .accordion-content button {
+      width: 100%;
+      margin: 3px 0;
+      padding: 6px 8px;
+      background: #2a2a2a;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 3px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .accordion-content button:hover {
+      background: #3a3a3a;
+    }
+
+    /* Main area */
     #main {
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 16px;
-      box-sizing: border-box;
-      overflow-y: auto;
+      background: #101010;
     }
 
-    h1, h2, h3, h4 {
-      margin: 8px 0;
+    #top-bar {
+      padding: 8px 12px;
+      border-bottom: 1px solid #333;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #181818;
     }
 
-    select, button, input, textarea {
+    #top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #top-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
       font-size: 14px;
-      padding: 6px 10px;
-      margin: 4px 0;
-      border-radius: 4px;
-      border: 1px solid #555;
+    }
+
+    select, input, textarea, button {
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    select, input {
       background: #222;
-      color: #f5f5f5;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 3px;
+      padding: 3px 5px;
     }
 
     textarea {
+      background: #181818;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 3px;
+      padding: 4px 6px;
       width: 100%;
-      min-height: 60px;
+      min-height: 80px;
       resize: vertical;
+      box-sizing: border-box;
     }
 
     button {
+      background: #2a2a2a;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 3px;
+      padding: 4px 8px;
       cursor: pointer;
     }
 
     button:hover {
-      background: #333;
+      background: #3a3a3a;
     }
 
-    .section-title {
-      margin-top: 12px;
-      border-bottom: 1px solid #444;
+    #content {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .page {
+      flex: 1;
+      padding: 10px 12px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      display: none;
+    }
+
+    h1, h2, h3 {
+      margin: 4px 0 8px;
+    }
+
+    h2 {
+      border-bottom: 1px solid #333;
       padding-bottom: 4px;
+    }
+
+    /* Combat UI */
+    #combat-ui {
+      display: flex;
+      gap: 12px;
+    }
+
+    #combat-left {
+      width: 260px;
+      border-right: 1px solid #333;
+      padding-right: 10px;
+      box-sizing: border-box;
+    }
+
+    #combat-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     #turn-order {
       list-style: none;
-      padding-left: 0;
-      margin: 8px 0;
+      padding: 0;
+      margin: 0;
+      max-height: 260px;
+      overflow-y: auto;
+      border: 1px solid #333;
+      border-radius: 4px;
     }
 
     #turn-order li {
-      padding: 4px 6px;
-      border-radius: 4px;
-      margin-bottom: 2px;
-      background: #222;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px;
+      border-bottom: 1px solid #222;
+      cursor: pointer;
       font-size: 13px;
-      gap: 4px;
+    }
+
+    #turn-order li:last-child {
+      border-bottom: none;
     }
 
     #turn-order li.active {
-      background: #3b6ef5;
-      font-weight: bold;
+      background: #2f3b4a;
+    }
+
+    #turn-order .remove-btn {
+      background: transparent;
+      border: none;
+      color: #888;
+      padding: 0 4px;
+      font-size: 14px;
+    }
+
+    #turn-order .remove-btn:hover {
+      color: #f55;
     }
 
     .init-value {
-      margin-left: auto;
-      margin-right: 6px;
-      opacity: 0.8;
+      margin-left: 8px;
+      min-width: 24px;
+      text-align: right;
+      color: #aaa;
     }
 
-    .remove-btn {
-      background: #552222;
-      border: 1px solid #aa4444;
-      padding: 2px 6px;
-      font-size: 11px;
-      border-radius: 4px;
-      cursor: pointer;
+    #round-display {
+      margin-bottom: 6px;
+      font-size: 14px;
     }
 
-    .remove-btn:hover {
-      background: #aa4444;
+    #add-combatant {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
     }
 
     #menu-buttons {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    #menu-buttons button {
+      margin-right: 4px;
+      margin-bottom: 4px;
+      font-size: 13px;
     }
 
     #options-list {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 6px;
     }
 
     .option-btn {
-      background: #222;
-      border: 1px solid #555;
-      border-radius: 4px;
-      padding: 6px 10px;
-      cursor: pointer;
+      padding: 4px 6px;
       font-size: 13px;
-      width: fit-content;
     }
 
-    .option-btn:hover {
-      background: #333;
-    }
-
-    #details-box,
-    .details-like-box {
-      border: 1px solid #444;
-      border-radius: 6px;
-      padding: 10px;
-      background: #181818;
+    #details-box {
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 6px;
       min-height: 80px;
+      font-size: 13px;
       white-space: pre-wrap;
-      font-size: 14px;
-      color: #f5f5f5;
+      background: #151515;
+    }
+
+    .group-header {
+      font-weight: 600;
+      margin: 4px 0;
+    }
+
+    .subsection-title {
+      font-size: 13px;
+      margin: 2px 0;
+      color: #ccc;
     }
 
     .details-like-box {
       width: 100%;
-      box-sizing: border-box;
+      min-height: 60px;
+      margin-bottom: 6px;
     }
 
-    a {
-      color: #7fb3ff;
-    }
-
-    .small-label {
-      font-size: 12px;
-      color: #ccc;
-    }
-
-    #combat-ui {
-      display: block;
-    }
-
-    #basics-page,
-    #inventory-page,
-    #stats-page,
-    #money-page,
-    #hp-log-page {
-      display: none;
-      font-size: 14px;
-      line-height: 1.4;
-    }
-
-    #basics-page h2 {
-      margin-top: 12px;
-    }
-
-    #basics-page p {
-      margin: 4px 0 8px 0;
-    }
-
-    #basics-page ul {
-      margin: 4px 0 8px 20px;
-    }
-
-    .subsection-title {
-      font-weight: bold;
-      margin-top: 6px;
-      margin-bottom: 2px;
-      text-decoration: underline;
-    }
-
-    .group-header {
-      font-weight: bold;
-      margin-top: 4px;
-    }
-
+    /* Inventory / Stats / Money / HP */
     .inventory-section,
     .stats-section,
     .money-section,
     .hp-section {
-      border: 1px solid #444;
-      border-radius: 6px;
-      padding: 10px;
-      background: #181818;
-      margin-bottom: 12px;
-    }
-
-    .inventory-row,
-    .stats-row,
-    .money-row,
-    .hp-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .inventory-row input {
-      width: 80px;
-    }
-
-    .stats-row input {
-      width: 60px;
+      max-width: 600px;
     }
 
     .inventory-label,
     .stats-label,
     .money-label,
     .hp-label {
-      font-weight: bold;
+      font-weight: 600;
       margin-top: 6px;
+      margin-bottom: 2px;
     }
 
-    .stat-mod {
-      font-size: 13px;
-      opacity: 0.8;
-    }
-
-    #view-buttons {
+    .inventory-row,
+    .stats-row {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 4px;
-      margin-bottom: 8px;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .inventory-row span,
+    .stats-row span {
+      min-width: 90px;
     }
 
     .computed-text {
-      font-size: 13px;
-      opacity: 0.9;
       white-space: pre-wrap;
+      font-family: monospace;
+      background: #181818;
+      padding: 4px 6px;
+      border-radius: 3px;
+      border: 1px solid #333;
+      margin-bottom: 4px;
+    }
+
+    .stat-mod {
+      font-size: 12px;
+      color: #aaa;
+      margin-left: 4px;
+    }
+
+    /* Dice roller */
+    #dice-roller {
+      max-width: 500px;
+    }
+
+    #dice-roller-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    #dice-roller-quick button {
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+
+    #dice-roller-output {
+      font-family: monospace;
+      white-space: pre-wrap;
+      background: #181818;
+      border-radius: 4px;
+      border: 1px solid #333;
+      padding: 6px;
+      min-height: 60px;
+    }
+
+    /* Conditions */
+    #conditions-panel {
+      max-width: 600px;
+      margin-top: 10px;
+    }
+
+    #conditions-panel select,
+    #conditions-panel input {
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+
+    .condition-list {
+      margin-top: 6px;
+      font-size: 13px;
+    }
+
+    .condition-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 4px;
+      border-bottom: 1px solid #222;
+    }
+
+    .condition-item span {
+      font-family: monospace;
+    }
+
+    /* Battle map */
+    #battle-map-container {
+      display: flex;
+      gap: 12px;
+    }
+
+    #battle-map-grid {
+      width: 400px;
+      height: 400px;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      border: 2px solid #555;
+      background: #111;
+      position: relative;
+    }
+
+    .grid-cell {
+      border: 1px solid #222;
+      position: relative;
+    }
+
+    .token {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      background: #2f3b4a;
+      border: 1px solid #88a;
+      border-radius: 4px;
+      color: #eee;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: move;
+      user-select: none;
+    }
+
+    #token-list {
+      min-width: 180px;
+    }
+
+    #token-list button {
+      width: 100%;
+      margin-bottom: 4px;
+    }
+
+    /* Combat resolution panel */
+    #resolution-panel {
+      max-width: 650px;
+    }
+
+    #resolution-panel .row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    #resolution-log {
+      margin-top: 8px;
+      min-height: 80px;
+      background: #181818;
+      border-radius: 4px;
+      border: 1px solid #333;
+      padding: 6px;
+      font-family: monospace;
+      white-space: pre-wrap;
+    }
+
+    /* Small helpers */
+    .small-label {
+      font-size: 12px;
+      color: #aaa;
     }
   </style>
 </head>
 <body>
   <div id="sidebar">
-    <h2>Party & Turns</h2>
-
-    <label for="character-select"><strong>Active character:</strong></label><br>
-    <select id="character-select"></select>
-
-    <div class="section-title">
-      <h3>View</h3>
-    </div>
-    <div id="view-buttons">
-      <button id="show-combat-btn">Combat menus</button>
-      <button id="show-basics-btn">Basics of combat</button>
-      <button id="show-inventory-btn">Inventory</button>
-      <button id="show-stats-btn">Stats</button>
-      <button id="show-money-btn">Money tracking</button>
-      <button id="show-hp-log-btn">HP tracking</button>
+    <div class="accordion-section">
+      <div class="accordion-header">
+        <span>TUTORIALS</span><span>▶</span>
+      </div>
+      <div class="accordion-content">
+        <button id="show-basics-btn">Basics of Combat</button>
+      </div>
     </div>
 
-    <div class="section-title">
-      <h3>Turn order</h3>
+    <div class="accordion-section">
+      <div class="accordion-header">
+        <span>STATISTICS</span><span>▶</span>
+      </div>
+      <div class="accordion-content">
+        <button id="show-stats-btn">Stats & Conditions</button>
+        <button id="show-money-btn">Money Tracking</button>
+        <button id="show-inventory-btn">Inventories</button>
+        <button id="show-hp-log-btn">HP Logs</button>
+      </div>
     </div>
 
-    <ul id="turn-order"></ul>
-
-    <button id="next-turn-btn">Next turn ▶</button>
-    <button id="sort-init-btn">Sort by initiative</button>
-
-    <div class="section-title">
-      <h3>Add combatant</h3>
+    <div class="accordion-section">
+      <div class="accordion-header">
+        <span>COMBAT</span><span>▶</span>
+      </div>
+      <div class="accordion-content">
+        <button id="show-combat-btn">Combat Menus</button>
+        <button id="show-battlemap-btn">Battle Map</button>
+        <button id="show-resolution-btn">Combat Resolution Panel</button>
+      </div>
     </div>
-    <div>
-      <div class="small-label">Name</div>
-      <input type="text" id="new-name" placeholder="Goblin, Boss, etc.">
-      <div class="small-label">Initiative</div>
-      <input type="number" id="new-init" placeholder="e.g. 15">
-      <button id="add-combatant-btn">Add to turn order</button>
+
+    <div class="accordion-section">
+      <div class="accordion-header">
+        <span>TOOLS</span><span>▶</span>
+      </div>
+      <div class="accordion-content">
+        <button id="show-dice-btn">Dice Roller</button>
+      </div>
     </div>
   </div>
 
   <div id="main">
-    <!-- COMBAT UI -->
-    <div id="combat-ui">
-      <h1 id="char-name">Character</h1>
+    <div id="top-bar">
+      <div id="top-bar-left">
+        <label for="character-select" class="small-label">Active character:</label>
+        <select id="character-select"></select>
+      </div>
+      <div id="top-bar-right">
+        <span id="round-display">Round: 1</span>
+        <button id="sort-init-btn">Sort by Initiative</button>
+        <button id="next-turn-btn">Next Turn</button>
+      </div>
+    </div>
 
-      <div id="menu-buttons">
-        <button data-menu="actions">Actions</button>
-        <button data-menu="bonus">Bonus Actions</button>
-        <button data-menu="reactions">Reactions</button>
+    <div id="content">
+      <!-- Combat page -->
+      <div id="combat-page" class="page">
+        <div id="combat-ui">
+          <div id="combat-left">
+            <h2>Turn Order</h2>
+            <ul id="turn-order"></ul>
+
+            <div id="add-combatant">
+              <div class="small-label">Add combatant:</div>
+              <input id="new-name" type="text" placeholder="Name">
+              <input id="new-init" type="number" placeholder="Initiative">
+              <button id="add-combatant-btn">Add & Sort</button>
+            </div>
+          </div>
+
+          <div id="combat-right">
+            <div id="menu-buttons">
+              <button data-menu="actions">Actions</button>
+              <button data-menu="bonus">Bonus</button>
+              <button data-menu="reactions">Reactions</button>
+            </div>
+            <h2 id="char-name">Character</h2>
+            <div id="options-list"></div>
+            <div id="details-box">Select an option to see what it does.</div>
+          </div>
+        </div>
       </div>
 
-      <div id="options-list"></div>
+      <!-- Basics / tutorial -->
+      <div id="basics-page" class="page">
+        <h2>Basics of Combat</h2>
+        <p style="max-width: 700px; font-size: 14px;">
+          Use this tool to track initiative, HP, money, inventory, conditions, and automate attacks.
+          The round tracker advances automatically when the turn order loops. Conditions with a round
+          duration tick down each round and expire on their own.
+        </p>
+      </div>
 
-      <h3>Details</h3>
-      <div id="details-box">Select an option to see what it does.</div>
-    </div>
+      <!-- Inventory -->
+      <div id="inventory-page" class="page">
+        <h2>Inventories</h2>
+        <label class="small-label">Character / Party:</label>
+        <select id="inventory-character-select"></select>
+        <div id="inventory-content"></div>
+      </div>
 
-    <!-- BASICS PAGE -->
-    <div id="basics-page">
-      <h1>Basics of D&D Combat</h1>
+      <!-- Stats & Conditions -->
+      <div id="stats-page" class="page">
+        <h2>Stats & Conditions</h2>
+        <label class="small-label">Character:</label>
+        <select id="stats-character-select"></select>
+        <div id="stats-content"></div>
 
-      <h2>Phase 1: The Setup (Surprise & Initiative)</h2>
-      <p><strong>Surprise:</strong> If your party sneaks up on enemies (or they sneak up on you), the DM might declare a surprise round. Surprised creatures cannot move or act during the first round.</p>
-      <p><strong>Initiative Roll:</strong> Everyone rolls a d20 and adds their initiative bonus. Your number determines your turn order. Higher goes earlier. A 20 is very fast, a 1 is very slow.</p>
+        <div id="conditions-panel">
+          <h3>Conditions Tracker</h3>
+          <div>
+            <label class="small-label">Character:</label>
+            <select id="conditions-character-select"></select>
+          </div>
+          <div>
+            <input id="condition-name-input" type="text" placeholder="Condition name (e.g., Poisoned)">
+            <input id="condition-rounds-input" type="number" placeholder="Rounds" min="1">
+            <button id="add-condition-btn">Add Condition</button>
+          </div>
+          <div class="small-label">Active conditions for selected character:</div>
+          <div id="conditions-list" class="condition-list"></div>
+        </div>
+      </div>
 
-      <h2>Phase 2: Moving on the Grid (Positioning)</h2>
-      <p><strong>Movement:</strong> On your turn, you can move up to your speed (for this party, 30 feet).</p>
-      <p><strong>Breaking it up:</strong> You can split your movement. For example: move 10 feet, take your action, then move your remaining 20 feet.</p>
-      <p><strong>Difficult Terrain:</strong> Mud, thick brush, steep stairs, etc. cost double movement. Every 1 foot of movement costs 2 feet of your speed.</p>
+      <!-- Money -->
+      <div id="money-page" class="page">
+        <h2>Money Tracking</h2>
+        <label class="small-label">Character:</label>
+        <select id="money-character-select"></select>
+        <div id="money-content"></div>
+      </div>
 
-      <h2>Phase 3: Making an Attack (Two-Step Roll)</h2>
-      <p>When you attack, you make two different rolls in order:</p>
-      <p><strong>Step 1 – Attack Roll (Did you hit?):</strong></p>
-      <ul>
-        <li>Roll a d20 and add your attack modifier.</li>
-        <li>If your total meets or beats the enemy’s Armor Class (AC), you hit. If it’s lower, you miss.</li>
-        <li><strong>Natural 20:</strong> Rolling a 20 on the die is an automatic hit and a Critical Hit (extra damage).</li>
-      </ul>
-      <p><strong>Step 2 – Damage Roll (How hard did you hit?):</strong></p>
-      <ul>
-        <li>Only roll this if Step 1 was a hit.</li>
-        <li>Roll the dice listed for your weapon or spell (like 1d8, 2d6, etc.) and add your damage modifier.</li>
-        <li>The DM subtracts this from the enemy’s Hit Points (HP).</li>
-      </ul>
+      <!-- HP Logs -->
+      <div id="hp-log-page" class="page">
+        <h2>HP Logs</h2>
+        <label class="small-label">Character:</label>
+        <select id="hp-character-select"></select>
+        <div id="hp-content"></div>
+      </div>
 
-      <h2>Phase 4: HP, Death, and Healing</h2>
-      <p><strong>Hit Points (HP):</strong> Think of this as your health bar.</p>
-      <p><strong>Unconscious at 0 HP:</strong> If you drop to 0 HP, you fall unconscious and start making Death Saving Throws on your turns.</p>
-      <p><strong>Death Saves:</strong></p>
-      <ul>
-        <li>Each turn, roll a d20.</li>
-        <li>10 or higher = 1 success. 9 or lower = 1 failure.</li>
-        <li>3 successes = you stabilize and eventually wake up at half your max HP (as you’ve defined).</li>
-        <li>3 failures = you die. Your soul moves on, and you’ll need serious magic (and a cost) to come back.</li>
-      </ul>
-      <p><strong>Healing at 0 HP:</strong> If someone heals you while you’re at 0 HP, you immediately wake up and are back in the fight.</p>
+      <!-- Dice Roller -->
+      <div id="dice-page" class="page">
+        <h2>Dice Roller</h2>
+        <div id="dice-roller">
+          <div id="dice-roller-controls">
+            <span class="small-label">Expression (e.g., 2d6+3):</span>
+            <input id="dice-expression" type="text" placeholder="e.g., 1d20+5">
+            <button id="roll-dice-btn">Roll</button>
+          </div>
+          <div id="dice-roller-quick">
+            <span class="small-label">Quick rolls:</span>
+            <button data-dice="1d20">1d20</button>
+            <button data-dice="1d6">1d6</button>
+            <button data-dice="1d8">1d8</button>
+            <button data-dice="1d10">1d10</button>
+            <button data-dice="1d12">1d12</button>
+          </div>
+          <div id="dice-roller-output"></div>
+        </div>
+      </div>
 
-      <h2>Actions, Bonus Actions, and Reactions</h2>
-      <p>On each of your turns you can usually do:</p>
-      <ul>
-        <li><strong>1 Action</strong></li>
-        <li><strong>0 or 1 Bonus Action</strong> (only if something gives it to you)</li>
-        <li><strong>Reactions</strong> (at most 1 per round, and only when triggered)</li>
-      </ul>
+      <!-- Battle Map -->
+      <div id="battlemap-page" class="page">
+        <h2>Battle Map (10x10)</h2>
+        <div id="battle-map-container">
+          <div id="battle-map-grid"></div>
+          <div id="token-list">
+            <div class="small-label">Add tokens for combatants:</div>
+            <button data-token="Tim Drake">Add Tim Drake</button>
+            <button data-token="Taegan">Add Taegan</button>
+            <button data-token="Lady">Add Lady</button>
+            <button data-token="Joel">Add Joel</button>
+            <button data-token="Rogue">Add Rogue</button>
+            <button data-token="Enemy">Add Enemy</button>
+          </div>
+        </div>
+      </div>
 
-      <h3>Actions (things you can do on your turn)</h3>
-      <ul>
-        <li><strong>Attack:</strong> Swing a melee weapon, fire a ranged weapon, or make an unarmed strike.</li>
-        <li><strong>Cast a Spell:</strong> Cast a spell that has a casting time of “1 action”.</li>
-        <li><strong>Dash:</strong> Gain extra movement equal to your speed for this turn.</li>
-        <li><strong>Disengage:</strong> Your movement this turn does not provoke opportunity attacks.</li>
-        <li><strong>Dodge:</strong> Focus on defense; attacks against you have disadvantage until your next turn.</li>
-        <li><strong>Help:</strong> Give an ally advantage on their next ability check or attack roll.</li>
-        <li><strong>Hide:</strong> Try to become unseen using a Dexterity (Stealth) check.</li>
-        <li><strong>Ready:</strong> Choose a trigger and an action you’ll take when that trigger happens.</li>
-        <li><strong>Search:</strong> Look for something using Perception or Investigation.</li>
-        <li><strong>Use an Object / Utilize:</strong> Use a complex item, mechanism, or piece of gear.</li>
-      </ul>
-
-      <h3>Bonus Actions</h3>
-      <p>A Bonus Action is a special, fast thing you can do on your turn, but only if a feature, spell, or item specifically says it uses a Bonus Action. You never have a “generic” bonus action to spend.</p>
-      <ul>
-        <li><strong>Fighter:</strong> Second Wind (regain HP mid‑fight).</li>
-        <li><strong>Druid:</strong> Some Druids can use Combat Wild Shape as a bonus action.</li>
-        <li><strong>Rogue/Rogue-like:</strong> You can use bonus actions if one of your absorbed abilities is a bonus action.</li>
-      </ul>
-
-      <h3>Reactions</h3>
-      <p>Reactions can happen on anyone’s turn, not just yours, but only when a specific trigger happens.</p>
-      <ul>
-        <li><strong>Opportunity Attack:</strong> Make a melee attack when an enemy leaves your reach without Disengaging.</li>
-        <li><strong>Readied Action:</strong> The action you prepared with the Ready action goes off when its trigger happens.</li>
-        <li><strong>Circle‑specific Reactions:</strong> Some Druids (like Circle of Stars or Circle of Spores) have special reactions such as Weal/Woe or Halo of Spores.</li>
-        <li><strong>Rogue (Power Siphon idea):</strong> Rogue/Reilly can Siphon Power if an enemy enters or leaves her melee range without Disengaging and she can make physical contact. This temporarily steals a power.</li>
-      </ul>
-    </div>
-
-    <!-- INVENTORY PAGE -->
-    <div id="inventory-page">
-      <h1>Inventory</h1>
-
-      <label for="inventory-character-select"><strong>View inventory for:</strong></label><br>
-      <select id="inventory-character-select"></select>
-
-      <div id="inventory-content"></div>
-    </div>
-
-    <!-- STATS PAGE -->
-    <div id="stats-page">
-      <h1>Stats</h1>
-
-      <label for="stats-character-select"><strong>View stats for:</strong></label><br>
-      <select id="stats-character-select"></select>
-
-      <div id="stats-content"></div>
-    </div>
-
-    <!-- MONEY TRACKING PAGE -->
-    <div id="money-page">
-      <h1>Money Tracking</h1>
-
-      <label for="money-character-select"><strong>View money log for:</strong></label><br>
-      <select id="money-character-select"></select>
-
-      <div id="money-content"></div>
-    </div>
-
-    <!-- HP TRACKING PAGE -->
-    <div id="hp-log-page">
-      <h1>HP Tracking</h1>
-
-      <label for="hp-character-select"><strong>View HP log for:</strong></label><br>
-      <select id="hp-character-select"></select>
-
-      <div id="hp-content"></div>
+      <!-- Combat Resolution Panel -->
+      <div id="resolution-page" class="page">
+        <h2>Combat Resolution Panel</h2>
+        <div id="resolution-panel">
+          <div class="row">
+            <span class="small-label">Attacker:</span>
+            <select id="res-attacker-select"></select>
+          </div>
+          <div class="row">
+            <span class="small-label">Attack:</span>
+            <select id="res-attack-select"></select>
+          </div>
+          <div class="row">
+            <span class="small-label">Target:</span>
+            <select id="res-target-select"></select>
+          </div>
+          <div class="row">
+            <span class="small-label">Target AC (auto from stats if available):</span>
+            <input id="res-target-ac" type="number" placeholder="AC">
+          </div>
+          <div class="row">
+            <span class="small-label">Override attack roll (optional):</span>
+            <input id="res-attack-roll" type="number" placeholder="d20 result">
+          </div>
+          <div class="row">
+            <span class="small-label">Extra damage modifier (e.g., +2):</span>
+            <input id="res-damage-mod" type="number" value="0">
+          </div>
+          <div class="row">
+            <span class="small-label">Condition to apply (optional):</span>
+            <input id="res-condition-name" type="text" placeholder="e.g., Prone">
+            <input id="res-condition-rounds" type="number" placeholder="Rounds" min="1">
+          </div>
+          <div class="row">
+            <button id="res-resolve-btn">Resolve Attack</button>
+          </div>
+          <div id="resolution-log"></div>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
-    // --- STATS DATA (defaults) ---
-    const defaultStats = {
-      "Tim Drake": {
-        str: 13,
-        dex: 17,
-        con: 15,
-        int: 19,
-        wis: 13,
-        cha: 7,
-        ac: 13,
-        initiative: 6,
-        speed: 30,
-        hpMax: 18,
-        hpCurrent: "18",
-        deathWins: 0,
-        deathFails: 0
-      },
-      "Taegan": {
-        str: 20,
-        dex: 22,
-        con: 10,
-        int: 10,
-        wis: 20,
-        cha: 18,
-        ac: 16,
-        initiative: 9,
-        speed: 30,
-        hpMax: 16,
-        hpCurrent: "16",
-        deathWins: 0,
-        deathFails: 0
-      },
-      "Rogue": {
-        str: 20,
-        dex: 10,
-        con: 11,
-        int: 12,
-        wis: 9,
-        cha: 9,
-        ac: 10,
-        initiative: 13,
-        speed: 30,
-        hpMax: 20,
-        hpCurrent: "20",
-        deathWins: 0,
-        deathFails: 0
-      },
-      "Lady": {
-        str: 16,
-        dex: 17,
-        con: 13,
-        int: 15,
-        wis: 13,
-        cha: 8,
-        ac: 13,
-        initiative: 3,
-        speed: 30,
-        hpMax: 17,
-        hpCurrent: "17",
-        deathWins: 0,
-        deathFails: 0
-      },
-      "Joel": {
-        str: 17,
-        dex: 11,
-        con: 16,
-        int: 16,
-        wis: 16,
-        cha: 11,
-        ac: 10,
-        initiative: 10,
-        speed: 30,
-        hpMax: 20,
-        hpCurrent: "20",
-        deathWins: 0,
-        deathFails: 0
-      }
-    };
+    // --- DATA DEFINITIONS ---
 
-    function loadStatsData() {
-      const stored = localStorage.getItem("dndStatsData");
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          return { ...defaultStats, ...parsed };
-        } catch {
-          return { ...defaultStats };
-        }
-      }
-      return { ...defaultStats };
-    }
-
-    let statsData = loadStatsData();
-
-    function saveStatsData() {
-      localStorage.setItem("dndStatsData", JSON.stringify(statsData));
-    }
-
-    function getStrMod(name) {
-      const stats = statsData[name];
-      if (!stats || !stats.str) return 0;
-      const score = parseInt(stats.str, 10);
-      if (isNaN(score)) return 0;
-      return Math.floor((score - 10) / 2);
-    }
-
-    function formatModNumber(mod) {
-      if (mod === 0) return "";
-      if (mod > 0) return " + " + mod;
-      return " - " + Math.abs(mod);
-    }
-
-    function getHPDisplay(name) {
-      const stats = statsData[name];
-      if (!stats) return "";
-      const max = stats.hpMax ?? "";
-      const cur = stats.hpCurrent ?? "";
-      if (cur === "" && (max === "" || max === undefined)) return "";
-      if (cur === "") return ` — HP: ?/${max}`;
-      if (max === "" || max === undefined) return ` — HP: ${cur}`;
-      return ` — HP: ${cur}/${max}`;
-    }
-
-    // --- CHARACTER DATA (with STR-based flags) ---
     const characters = {
-      "Lady": {
-        actions: [
-          {
-            name: "Slash with Kalina Ann",
-            strBased: true,
-            baseDice: "1d8",
-            textTemplate: "Melee weapon attack with Kalina Ann.\nDamage: {DAMAGE} slashing."
-          },
-          {
-            name: "Fire with Kalina Ann",
-            strBased: false,
-            text: "Fire the bazooka.\nDamage: 1d8 fire in a 3x3 area.\nRange: 30 ft.\nCooldown: 1 turn."
-          },
-          {
-            name: "Knife",
-            strBased: true,
-            baseDice: "1d6",
-            textTemplate: "Melee or thrown knife attack.\nDamage: {DAMAGE} slashing.\nIf thrown, must retrieve the knife."
-          },
-          {
-            name: "Dash",
-            strBased: false,
-            text: "You gain 30 feet of extra movement this turn."
-          },
-          {
-            name: "Disengage",
-            strBased: false,
-            text: "Your movement this turn does not provoke Opportunity Attacks."
-          },
-          {
-            name: "Dodge",
-            strBased: false,
-            text: "Until the start of your next turn, attacks against you have disadvantage as long as you can see the attacker."
-          },
-          {
-            name: "Ready",
-            strBased: false,
-            text: "Choose a trigger and an action.\nWhen the trigger happens, you use your reaction to perform the readied action.\n(You must assign a bonus action to it if needed.)"
-          },
-          {
-            name: "Use an item",
-            strBased: false,
-            text: "Use an item you own (potion, gadget, etc.)."
-          }
-        ],
-        bonus: [
-          {
-            name: "Spare the Dying",
-            kind: "spell",
-            levelGroup: "Cantrips",
-            url: "http://dnd5ed.wikidot.com/spell:spare-the-dying",
-            text: "Stabilize a creature at 0 HP."
-          },
-          {
-            name: "Resistance",
-            kind: "spell",
-            levelGroup: "Cantrips",
-            url: "http://dnd5ed.wikidot.com/spell:resistance",
-            text: "Touch a creature; it can add 1d4 to one saving throw."
-          },
-          {
-            name: "Disguise Self",
-            kind: "spell",
-            levelGroup: "1st Level",
-            url: "http://dnd5ed.wikidot.com/spell:disguise-self",
-            text: "Change your appearance for a time."
-          },
-          {
-            name: "Infused Explosions",
-            kind: "infusion",
-            levelGroup: "Infusions",
-            url: "",
-            text: "Infusion.\nDamage: 1d6 (explosive effect, DM adjudicates area)."
-          },
-          {
-            name: "Enhanced Defense",
-            kind: "infusion",
-            levelGroup: "Infusions",
-            url: "http://dnd5ed.wikidot.com/artificer-infusions#toc4",
-            text: "Infusion that improves armor or shields."
-          },
-          {
-            name: "Enhanced Weapon",
-            kind: "infusion",
-            levelGroup: "Infusions",
-            url: "http://dnd5ed.wikidot.com/artificer-infusions#toc5",
-            text: "Infusion that improves a weapon."
-          },
-          {
-            name: "Returning Weapon",
-            kind: "infusion",
-            levelGroup: "Infusions",
-            url: "http://dnd5ed.wikidot.com/artificer-infusions#toc14",
-            text: "Infusion that makes a thrown weapon return to your hand."
-          }
-        ],
-        reactions: [
-          {
-            name: "Opportunity Attack",
-            text: "Trigger: An enemy you can see moves out of your reach without Disengaging.\nEffect: Make one melee weapon attack against that creature."
-          },
-          {
-            name: "Readied Action",
-            text: "Trigger: The specific circumstance you defined on your Ready action occurs.\nEffect: Execute the readied action using your reaction."
-          }
-        ]
-      },
-
-      "Tim Drake": {
-        actions: [
-          {
-            name: "Bo Staff",
-            strBased: true,
-            baseDice: "1d6",
-            textTemplate: "Melee attack with bo staff.\nDamage: {DAMAGE} bludgeoning."
-          },
-          {
-            name: "Dash",
-            strBased: false,
-            text: "You gain 30 feet of extra movement this turn."
-          },
-          {
-            name: "Disengage",
-            strBased: false,
-            text: "Your movement this turn does not provoke Opportunity Attacks."
-          },
-          {
-            name: "Dodge",
-            strBased: false,
-            text: "Until the start of your next turn, attacks against you have disadvantage as long as you can see the attacker."
-          },
-          {
-            name: "Ready",
-            strBased: false,
-            text: "Choose a trigger and an action.\nWhen the trigger happens, you use your reaction to perform the readied action."
-          },
-          {
-            name: "Use an item",
-            strBased: false,
-            text: "Use an item you own."
-          }
-        ],
-        bonus: [
-          {
-            name: "Mending",
-            kind: "spell",
-            levelGroup: "Cantrips",
-            url: "http://dnd5ed.wikidot.com/spell:mending",
-            text: "Repairs a break or tear in an object."
-          },
-          {
-            name: "Prestidigitation",
-            kind: "spell",
-            levelGroup: "Cantrips",
-            url: "http://dnd5ed.wikidot.com/spell:prestidigitation",
-            text: "Minor magical tricks."
-          },
-          {
-            name: "Disguise Self",
-            kind: "spell",
-            levelGroup: "1st Level",
-            url: "http://dnd5ed.wikidot.com/spell:disguise-self",
-            text: "Change your appearance."
-          },
-          {
-            name: "Tactician’s Talisman",
-            kind: "other",
-            levelGroup: "",
-            url: "",
-            text: "Bonus Action.\nUse a bonus action to grant advantage on the next action roll for any ally."
-          },
-          {
-            name: "Disruptor Bolas",
-            kind: "other",
-            levelGroup: "",
-            url: "",
-            text: "Action.\nRange: 20 ft.\nTarget makes DEX save (DC 13).\nOn hit: 1d8 lightning damage.\nThen target makes DEX save (DC 10 + level).\nOn fail: Restrained for 1 turn; can only use reactions."
-          },
-          {
-            name: "Emergency Bandaid",
-            kind: "other",
-            levelGroup: "",
-            url: "",
-            text: "Action.\nRange: 30 ft.\nHeals 1d10 HP to one ally."
-          },
-          {
-            name: "Healing Mist",
-            kind: "other",
-            levelGroup: "",
-            url: "",
-            text: "Action.\nRange: 10 ft radius around Tim.\nAll allies in area heal 1d4 HP at the start of their turns.\nDuration: 1 + d turns (DM tracks exact duration)."
-          }
-        ],
-        reactions: [
-          {
-            name: "Opportunity Attack",
-            text: "Trigger: An enemy you can see moves out of your reach without Disengaging.\nEffect: Make one melee weapon attack against that creature."
-          },
-          {
-            name: "Readied Action",
-            text: "Trigger: The specific circumstance you defined on your Ready action occurs.\nEffect: Execute the readied action using your reaction."
-          }
-        ]
-      },
-
       "Taegan": {
         actions: [
           {
@@ -1139,7 +1066,98 @@
       localStorage.setItem("dndHPLogs", JSON.stringify(hpLogs));
     }
 
-    // --- PARSERS FOR MONEY & HP LOGS ---
+    // --- STATS DATA ---
+    function loadStatsData() {
+      const stored = localStorage.getItem("dndStatsData");
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch {
+          return {};
+        }
+      }
+      return {};
+    }
+
+    let statsData = loadStatsData();
+
+    function saveStatsData() {
+      localStorage.setItem("dndStatsData", JSON.stringify(statsData));
+    }
+
+    // Ensure default entries exist
+    ["Tim Drake", "Taegan", "Lady", "Joel", "Rogue"].forEach(name => {
+      if (!statsData[name]) {
+        statsData[name] = {
+          str: "",
+          dex: "",
+          con: "",
+          int: "",
+          wis: "",
+          cha: "",
+          ac: "",
+          initiative: "",
+          speed: "",
+          hpMax: "",
+          hpCurrent: "",
+          deathWins: 0,
+          deathFails: 0
+        };
+      }
+    });
+
+    // --- CONDITIONS DATA ---
+    function loadConditionsData() {
+      const stored = localStorage.getItem("dndConditionsData");
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch {
+          return {};
+        }
+      }
+      return {};
+    }
+
+    let conditionsData = loadConditionsData(); // { characterName: [ {id, name, remainingRounds} ] }
+
+    function saveConditionsData() {
+      localStorage.setItem("dndConditionsData", JSON.stringify(conditionsData));
+    }
+
+    // --- HELPERS ---
+
+    function getStrMod(name) {
+      const stats = statsData[name];
+      if (!stats || stats.str === "" || stats.str === undefined) return 0;
+      const score = parseInt(stats.str, 10);
+      if (isNaN(score)) return 0;
+      return Math.floor((score - 10) / 2);
+    }
+
+    function formatModNumber(mod) {
+      return (mod >= 0 ? "+" + mod : String(mod));
+    }
+
+    function getHPDisplay(name) {
+      const stats = statsData[name];
+      if (!stats) return "";
+      const hpMax = stats.hpMax !== undefined && stats.hpMax !== "" ? stats.hpMax : null;
+      const hpCurrent = stats.hpCurrent !== undefined && stats.hpCurrent !== "" ? stats.hpCurrent : null;
+      const ac = stats.ac !== undefined && stats.ac !== "" ? stats.ac : null;
+
+      let parts = [];
+      if (ac !== null) parts.push(`AC ${ac}`);
+      if (hpCurrent !== null && hpMax !== null) {
+        parts.push(`HP ${hpCurrent}/${hpMax}`);
+      } else if (hpCurrent !== null) {
+        parts.push(`HP ${hpCurrent}`);
+      }
+
+      if (parts.length === 0) return "";
+      return " (" + parts.join(" | ") + ")";
+    }
+
     function parseMoneyLog(text) {
       const lines = text.split(/\r?\n/);
       let current = null;
@@ -1148,7 +1166,6 @@
         const line = raw.trim();
         if (!line) continue;
 
-        // Try to find first number
         const firstNumMatch = line.match(/^([+-]?\d+)/);
         if (!firstNumMatch && current === null) {
           continue;
@@ -1158,7 +1175,6 @@
           current = parseInt(firstNumMatch[1], 10);
         }
 
-        // Find + or - with a number after
         const opMatch = line.match(/([+\-])\s*(\d+)/);
         if (opMatch) {
           const op = opMatch[1];
@@ -1223,6 +1239,34 @@
       return { final: current, running };
     }
 
+    // Dice roller
+    function rollDie(sides) {
+      return Math.floor(Math.random() * sides) + 1;
+    }
+
+    function rollExpression(expr) {
+      expr = expr.replace(/\s+/g, "");
+      const match = expr.match(/^(\d*)d(\d+)([+\-]\d+)?$/i);
+      if (!match) {
+        return { error: "Invalid expression. Use NdM+K, e.g., 2d6+3." };
+      }
+      const count = match[1] ? parseInt(match[1], 10) : 1;
+      const sides = parseInt(match[2], 10);
+      const mod = match[3] ? parseInt(match[3], 10) : 0;
+      if (count <= 0 || sides <= 0) {
+        return { error: "Dice and count must be positive." };
+      }
+      const rolls = [];
+      let total = 0;
+      for (let i = 0; i < count; i++) {
+        const r = rollDie(sides);
+        rolls.push(r);
+        total += r;
+      }
+      total += mod;
+      return { rolls, mod, total };
+    }
+
     // --- DOM ELEMENTS ---
     const charSelect = document.getElementById("character-select");
     const charName = document.getElementById("char-name");
@@ -1237,12 +1281,15 @@
     const newInitInput = document.getElementById("new-init");
     const addCombatantBtn = document.getElementById("add-combatant-btn");
 
-    const combatUI = document.getElementById("combat-ui");
+    const combatPage = document.getElementById("combat-page");
     const basicsPage = document.getElementById("basics-page");
     const inventoryPage = document.getElementById("inventory-page");
     const statsPage = document.getElementById("stats-page");
     const moneyPage = document.getElementById("money-page");
     const hpLogPage = document.getElementById("hp-log-page");
+    const dicePage = document.getElementById("dice-page");
+    const battlemapPage = document.getElementById("battlemap-page");
+    const resolutionPage = document.getElementById("resolution-page");
 
     const showCombatBtn = document.getElementById("show-combat-btn");
     const showBasicsBtn = document.getElementById("show-basics-btn");
@@ -1250,6 +1297,9 @@
     const showStatsBtn = document.getElementById("show-stats-btn");
     const showMoneyBtn = document.getElementById("show-money-btn");
     const showHPLogBtn = document.getElementById("show-hp-log-btn");
+    const showDiceBtn = document.getElementById("show-dice-btn");
+    const showBattlemapBtn = document.getElementById("show-battlemap-btn");
+    const showResolutionBtn = document.getElementById("show-resolution-btn");
 
     const inventoryCharacterSelect = document.getElementById("inventory-character-select");
     const inventoryContent = document.getElementById("inventory-content");
@@ -1263,8 +1313,40 @@
     const hpCharacterSelect = document.getElementById("hp-character-select");
     const hpContent = document.getElementById("hp-content");
 
+    const roundDisplay = document.getElementById("round-display");
+
+    // Conditions panel
+    const conditionsCharacterSelect = document.getElementById("conditions-character-select");
+    const conditionNameInput = document.getElementById("condition-name-input");
+    const conditionRoundsInput = document.getElementById("condition-rounds-input");
+    const addConditionBtn = document.getElementById("add-condition-btn");
+    const conditionsList = document.getElementById("conditions-list");
+
+    // Dice roller
+    const diceExpressionInput = document.getElementById("dice-expression");
+    const rollDiceBtn = document.getElementById("roll-dice-btn");
+    const diceQuickButtons = document.querySelectorAll("#dice-roller-quick button");
+    const diceOutput = document.getElementById("dice-roller-output");
+
+    // Battle map
+    const battleMapGrid = document.getElementById("battle-map-grid");
+    const tokenList = document.getElementById("token-list");
+
+    // Resolution panel
+    const resAttackerSelect = document.getElementById("res-attacker-select");
+    const resAttackSelect = document.getElementById("res-attack-select");
+    const resTargetSelect = document.getElementById("res-target-select");
+    const resTargetACInput = document.getElementById("res-target-ac");
+    const resAttackRollInput = document.getElementById("res-attack-roll");
+    const resDamageModInput = document.getElementById("res-damage-mod");
+    const resConditionNameInput = document.getElementById("res-condition-name");
+    const resConditionRoundsInput = document.getElementById("res-condition-rounds");
+    const resResolveBtn = document.getElementById("res-resolve-btn");
+    const resolutionLog = document.getElementById("resolution-log");
+
     let currentMenu = "actions";
     let currentTurnIndex = 0;
+    let currentRound = 1;
 
     // --- INIT CHARACTER SELECT ---
     function initCharacterSelect() {
@@ -1330,6 +1412,61 @@
       renderHPLog();
     }
 
+    // --- INIT CONDITIONS SELECT ---
+    function initConditionsSelect() {
+      const names = ["Tim Drake", "Taegan", "Lady", "Joel", "Rogue"];
+      names.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        conditionsCharacterSelect.appendChild(opt);
+      });
+      conditionsCharacterSelect.value = "Tim Drake";
+      renderConditionsList();
+    }
+
+    // --- INIT RESOLUTION SELECTS ---
+    function initResolutionSelects() {
+      const names = ["Tim Drake", "Taegan", "Lady", "Joel", "Rogue"];
+      names.forEach(name => {
+        const opt1 = document.createElement("option");
+        opt1.value = name;
+        opt1.textContent = name;
+        resAttackerSelect.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = name;
+        opt2.textContent = name;
+        resTargetSelect.appendChild(opt2);
+      });
+      resAttackerSelect.value = "Tim Drake";
+      resTargetSelect.value = "Rogue";
+      updateResolutionAttacks();
+      updateResolutionTargetAC();
+    }
+
+    function updateResolutionAttacks() {
+      const attacker = resAttackerSelect.value;
+      resAttackSelect.innerHTML = "";
+      const data = characters[attacker];
+      if (!data) return;
+      const list = data.actions || [];
+      list.forEach(action => {
+        const opt = document.createElement("option");
+        opt.value = action.name;
+        opt.textContent = action.name;
+        resAttackSelect.appendChild(opt);
+      });
+    }
+
+    function updateResolutionTargetAC() {
+      const target = resTargetSelect.value;
+      const stats = statsData[target];
+      if (stats && stats.ac !== undefined && stats.ac !== "") {
+        resTargetACInput.value = stats.ac;
+      }
+    }
+
     // --- RENDER TURN ORDER ---
     function renderTurnOrder() {
       turnOrderList.innerHTML = "";
@@ -1337,13 +1474,17 @@
         const li = document.createElement("li");
 
         const nameSpan = document.createElement("span");
-        nameSpan.textContent = c.name;
+        const hpAC = getHPDisplay(c.name);
+        nameSpan.textContent = c.name + hpAC;
         li.appendChild(nameSpan);
 
+        const rightSpan = document.createElement("span");
+        rightSpan.style.display = "flex";
+        rightSpan.style.alignItems = "center";
         const initSpan = document.createElement("span");
         initSpan.className = "init-value";
         initSpan.textContent = c.initiative;
-        li.appendChild(initSpan);
+        rightSpan.appendChild(initSpan);
 
         const removeBtn = document.createElement("button");
         removeBtn.className = "remove-btn";
@@ -1353,7 +1494,15 @@
           e.stopPropagation();
           removeCombatant(index);
         });
-        li.appendChild(removeBtn);
+        rightSpan.appendChild(removeBtn);
+
+        li.appendChild(rightSpan);
+
+        li.addEventListener("click", () => {
+          currentTurnIndex = index;
+          syncActiveCharacterToTurn();
+          renderTurnOrder();
+        });
 
         if (index === currentTurnIndex) {
           li.classList.add("active");
@@ -1395,6 +1544,49 @@
       renderTurnOrder();
     }
 
+    // --- ROUND TRACKER & TURN ADVANCE ---
+    function updateRoundDisplay() {
+      roundDisplay.textContent = "Round: " + currentRound;
+    }
+
+    function advanceTurn() {
+      if (combatants.length === 0) return;
+      const prevIndex = currentTurnIndex;
+      currentTurnIndex = (currentTurnIndex + 1) % combatants.length;
+      if (currentTurnIndex === 0 && prevIndex !== 0) {
+        currentRound += 1;
+        updateRoundDisplay();
+        tickConditions();
+      }
+      syncActiveCharacterToTurn();
+      renderTurnOrder();
+    }
+
+    function tickConditions() {
+      let changed = false;
+      Object.keys(conditionsData).forEach(name => {
+        const list = conditionsData[name] || [];
+        const newList = [];
+        list.forEach(cond => {
+          if (cond.remainingRounds !== null && cond.remainingRounds !== undefined) {
+            const newVal = cond.remainingRounds - 1;
+            if (newVal > 0) {
+              newList.push({ ...cond, remainingRounds: newVal });
+            } else {
+              changed = true;
+            }
+          } else {
+            newList.push(cond);
+          }
+        });
+        conditionsData[name] = newList;
+      });
+      if (changed) {
+        saveConditionsData();
+        renderConditionsList();
+      }
+    }
+
     // --- SYNC ACTIVE CHARACTER WITH CURRENT TURN ---
     function syncActiveCharacterToTurn() {
       if (combatants.length === 0) return;
@@ -1405,7 +1597,7 @@
         charSelect.value = name;
         updateCharacterDisplay();
       } else {
-        charName.textContent = name;
+        charName.textContent = name + getHPDisplay(name);
         optionsList.innerHTML = "";
         detailsBox.textContent = "This combatant has no predefined actions in the menu. Use your DM brain. 🙂";
       }
@@ -1539,10 +1731,47 @@
               html += `\n\n<a href="${option.url}" target="_blank">Open details</a>`;
             }
             detailsBox.innerHTML = html.replace(/\n/g, "<br>");
+
+            // Attach quick attack automation for actions that look like attacks
+            if (currentMenu === "actions") {
+              showQuickAttackPanel(name, option);
+            }
           });
           optionsList.appendChild(btn);
         });
       }
+    }
+
+    // Quick attack panel (per-action)
+    function showQuickAttackPanel(attackerName, action) {
+      const container = document.createElement("div");
+      container.style.marginTop = "8px";
+      container.style.borderTop = "1px solid #333";
+      container.style.paddingTop = "6px";
+      container.innerHTML = `<span class="small-label">Quick attack automation for ${attackerName} - ${action.name}:</span><br>`;
+
+      const targetSelect = document.createElement("select");
+      ["Tim Drake", "Taegan", "Lady", "Joel", "Rogue"].forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        targetSelect.appendChild(opt);
+      });
+      container.appendChild(targetSelect);
+
+      const applyBtn = document.createElement("button");
+      applyBtn.textContent = "Resolve vs target";
+      applyBtn.style.marginLeft = "6px";
+      container.appendChild(applyBtn);
+
+      applyBtn.addEventListener("click", () => {
+        const target = targetSelect.value;
+        const result = resolveAttack(attackerName, action, target, null, 0, null, null, true);
+        detailsBox.innerHTML += "<br><br>" + result.replace(/\n/g, "<br>");
+      });
+
+      detailsBox.appendChild(document.createElement("br"));
+      detailsBox.appendChild(container);
     }
 
     // --- INVENTORY RENDERING ---
@@ -1715,6 +1944,13 @@
           if (key === "hpMax" || key === "hpCurrent") {
             if (charSelect.value === name) {
               updateCharacterDisplay();
+              renderTurnOrder();
+            }
+          }
+          if (key === "ac") {
+            if (charSelect.value === name) {
+              updateCharacterDisplay();
+              renderTurnOrder();
             }
           }
         });
@@ -1754,6 +1990,12 @@
         input.addEventListener("input", () => {
           statsData[name][key] = input.value === "" ? "" : parseInt(input.value, 10);
           saveStatsData();
+          if (key === "hpMax" || key === "hpCurrent" || key === "ac") {
+            if (charSelect.value === name) {
+              updateCharacterDisplay();
+              renderTurnOrder();
+            }
+          }
         });
         row.appendChild(input);
 
@@ -1779,6 +2021,7 @@
         saveStatsData();
         if (charSelect.value === name) {
           updateCharacterDisplay();
+          renderTurnOrder();
         }
       });
       hpRow.appendChild(hpInput);
@@ -1920,6 +2163,7 @@
         }
         if (charSelect.value === name) {
           updateCharacterDisplay();
+          renderTurnOrder();
         }
       }
 
@@ -1950,59 +2194,350 @@
       hpContent.appendChild(section);
     }
 
+    // --- CONDITIONS RENDERING ---
+    function renderConditionsList() {
+      const name = conditionsCharacterSelect.value;
+      const list = conditionsData[name] || [];
+      conditionsList.innerHTML = "";
+      if (list.length === 0) {
+        conditionsList.textContent = "(no active conditions)";
+        return;
+      }
+      list.forEach(cond => {
+        const row = document.createElement("div");
+        row.className = "condition-item";
+        const label = document.createElement("span");
+        label.textContent = `${cond.name} (rounds left: ${cond.remainingRounds})`;
+        row.appendChild(label);
+        const removeBtn = document.createElement("button");
+        removeBtn.textContent = "Remove";
+        removeBtn.addEventListener("click", () => {
+          conditionsData[name] = list.filter(c => c.id !== cond.id);
+          saveConditionsData();
+          renderConditionsList();
+        });
+        row.appendChild(removeBtn);
+        conditionsList.appendChild(row);
+      });
+    }
+
+    function addCondition(characterName, conditionName, rounds) {
+      if (!conditionsData[characterName]) {
+        conditionsData[characterName] = [];
+      }
+      const id = Date.now() + "_" + Math.random().toString(16).slice(2);
+      conditionsData[characterName].push({
+        id,
+        name: conditionName,
+        remainingRounds: rounds
+      });
+      saveConditionsData();
+      if (conditionsCharacterSelect.value === characterName) {
+        renderConditionsList();
+      }
+    }
+
     // --- VIEW SWITCHING ---
-    function showCombatView() {
-      combatUI.style.display = "block";
+    function hideAllPages() {
+      combatPage.style.display = "none";
       basicsPage.style.display = "none";
       inventoryPage.style.display = "none";
       statsPage.style.display = "none";
       moneyPage.style.display = "none";
       hpLogPage.style.display = "none";
+      dicePage.style.display = "none";
+      battlemapPage.style.display = "none";
+      resolutionPage.style.display = "none";
+    }
+
+    function showCombatView() {
+      hideAllPages();
+      combatPage.style.display = "block";
     }
 
     function showBasicsView() {
-      combatUI.style.display = "none";
+      hideAllPages();
       basicsPage.style.display = "block";
-      inventoryPage.style.display = "none";
-      statsPage.style.display = "none";
-      moneyPage.style.display = "none";
-      hpLogPage.style.display = "none";
     }
 
     function showInventoryView() {
-      combatUI.style.display = "none";
-      basicsPage.style.display = "none";
+      hideAllPages();
       inventoryPage.style.display = "block";
-      statsPage.style.display = "none";
-      moneyPage.style.display = "none";
-      hpLogPage.style.display = "none";
     }
 
     function showStatsView() {
-      combatUI.style.display = "none";
-      basicsPage.style.display = "none";
-      inventoryPage.style.display = "none";
+      hideAllPages();
       statsPage.style.display = "block";
-      moneyPage.style.display = "none";
-      hpLogPage.style.display = "none";
     }
 
     function showMoneyView() {
-      combatUI.style.display = "none";
-      basicsPage.style.display = "none";
-      inventoryPage.style.display = "none";
-      statsPage.style.display = "none";
+      hideAllPages();
       moneyPage.style.display = "block";
-      hpLogPage.style.display = "none";
     }
 
     function showHPLogView() {
-      combatUI.style.display = "none";
-      basicsPage.style.display = "none";
-      inventoryPage.style.display = "none";
-      statsPage.style.display = "none";
-      moneyPage.style.display = "none";
+      hideAllPages();
       hpLogPage.style.display = "block";
+    }
+
+    function showDiceView() {
+      hideAllPages();
+      dicePage.style.display = "block";
+    }
+
+    function showBattlemapView() {
+      hideAllPages();
+      battlemapPage.style.display = "block";
+    }
+
+    function showResolutionView() {
+      hideAllPages();
+      resolutionPage.style.display = "block";
+    }
+
+    // --- ACCORDION ---
+    const accordionHeaders = document.querySelectorAll(".accordion-header");
+    accordionHeaders.forEach(header => {
+      header.addEventListener("click", () => {
+        const content = header.nextElementSibling;
+        const isOpen = content.style.display === "block";
+        content.style.display = isOpen ? "none" : "block";
+      });
+    });
+
+    // --- DICE ROLLER EVENTS ---
+    rollDiceBtn.addEventListener("click", () => {
+      const expr = diceExpressionInput.value.trim();
+      const result = rollExpression(expr);
+      if (result.error) {
+        diceOutput.textContent = result.error;
+      } else {
+        diceOutput.textContent =
+          `Rolls: ${result.rolls.join(", ")}\nModifier: ${result.mod}\nTotal: ${result.total}`;
+      }
+    });
+
+    diceQuickButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const expr = btn.dataset.dice;
+        diceExpressionInput.value = expr;
+        const result = rollExpression(expr);
+        if (result.error) {
+          diceOutput.textContent = result.error;
+        } else {
+          diceOutput.textContent =
+            `Rolls: ${result.rolls.join(", ")}\nModifier: ${result.mod}\nTotal: ${result.total}`;
+        }
+      });
+    });
+
+    // --- BATTLE MAP INIT ---
+    function initBattleMap() {
+      battleMapGrid.innerHTML = "";
+      for (let i = 0; i < 100; i++) {
+        const cell = document.createElement("div");
+        cell.className = "grid-cell";
+        battleMapGrid.appendChild(cell);
+      }
+
+      let draggingToken = null;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      battleMapGrid.addEventListener("mousedown", (e) => {
+        if (e.target.classList.contains("token")) {
+          draggingToken = e.target;
+          const rect = draggingToken.getBoundingClientRect();
+          offsetX = e.clientX - rect.left;
+          offsetY = e.clientY - rect.top;
+        }
+      });
+
+      document.addEventListener("mousemove", (e) => {
+        if (!draggingToken) return;
+        const gridRect = battleMapGrid.getBoundingClientRect();
+        let x = e.clientX - gridRect.left - offsetX;
+        let y = e.clientY - gridRect.top - offsetY;
+        x = Math.max(0, Math.min(gridRect.width - draggingToken.offsetWidth, x));
+        y = Math.max(0, Math.min(gridRect.height - draggingToken.offsetHeight, y));
+        draggingToken.style.left = x + "px";
+        draggingToken.style.top = y + "px";
+      });
+
+      document.addEventListener("mouseup", () => {
+        draggingToken = null;
+      });
+
+      tokenList.querySelectorAll("button[data-token]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const name = btn.dataset.token;
+          addTokenToMap(name);
+        });
+      });
+    }
+
+    function addTokenToMap(name) {
+      const token = document.createElement("div");
+      token.className = "token";
+      token.textContent = name;
+      token.style.left = "5px";
+      token.style.top = "5px";
+      battleMapGrid.appendChild(token);
+    }
+
+    // --- CONDITIONS EVENTS ---
+    conditionsCharacterSelect.addEventListener("change", renderConditionsList);
+    addConditionBtn.addEventListener("click", () => {
+      const name = conditionsCharacterSelect.value;
+      const condName = conditionNameInput.value.trim();
+      const rounds = parseInt(conditionRoundsInput.value, 10);
+      if (!condName || isNaN(rounds) || rounds <= 0) {
+        alert("Enter a condition name and a positive number of rounds.");
+        return;
+      }
+      addCondition(name, condName, rounds);
+      conditionNameInput.value = "";
+      conditionRoundsInput.value = "";
+    });
+
+    // --- RESOLUTION PANEL LOGIC ---
+    resAttackerSelect.addEventListener("change", () => {
+      updateResolutionAttacks();
+    });
+
+    resTargetSelect.addEventListener("change", () => {
+      updateResolutionTargetAC();
+    });
+
+    resResolveBtn.addEventListener("click", () => {
+      const attacker = resAttackerSelect.value;
+      const attackName = resAttackSelect.value;
+      const target = resTargetSelect.value;
+      const targetAC = resTargetACInput.value ? parseInt(resTargetACInput.value, 10) : null;
+      const overrideRoll = resAttackRollInput.value ? parseInt(resAttackRollInput.value, 10) : null;
+      const dmgMod = resDamageModInput.value ? parseInt(resDamageModInput.value, 10) : 0;
+      const condName = resConditionNameInput.value.trim() || null;
+      const condRounds = resConditionRoundsInput.value ? parseInt(resConditionRoundsInput.value, 10) : null;
+
+      const data = characters[attacker];
+      if (!data) {
+        alert("Attacker has no defined actions.");
+        return;
+      }
+      const action = (data.actions || []).find(a => a.name === attackName);
+      if (!action) {
+        alert("Attack not found for attacker.");
+        return;
+      }
+
+      const result = resolveAttack(attacker, action, target, targetAC, dmgMod, condName, condRounds, false, overrideRoll);
+      resolutionLog.textContent = result + "\n\n" + (resolutionLog.textContent || "");
+    });
+
+    // --- ATTACK RESOLUTION CORE ---
+    function resolveAttack(attackerName, action, targetName, targetAC, extraDamageMod, condName, condRounds, quickMode = false, overrideRoll = null) {
+      const attackerStats = statsData[attackerName] || {};
+      const targetStats = statsData[targetName] || {};
+      const strMod = getStrMod(attackerName);
+      const attackMod = strMod; // simple assumption
+
+      const d20 = overrideRoll !== null ? overrideRoll : rollDie(20);
+      const totalAttack = d20 + attackMod;
+
+      if (targetAC === null || targetAC === undefined) {
+        if (targetStats.ac !== undefined && targetStats.ac !== "") {
+          targetAC = parseInt(targetStats.ac, 10);
+        }
+      }
+
+      let log = `Attack: ${attackerName} uses ${action.name} on ${targetName}\n`;
+      log += `Attack roll: d20 (${d20}) + ${attackMod} = ${totalAttack}\n`;
+
+      let hit = true;
+      if (targetAC !== null && !isNaN(targetAC)) {
+        log += `Target AC: ${targetAC}\n`;
+        if (totalAttack >= targetAC) {
+          log += `Result: HIT\n`;
+          hit = true;
+        } else {
+          log += `Result: MISS\n`;
+          hit = false;
+        }
+      } else {
+        log += `Target AC unknown; treating as a hit (manual adjudication).\n`;
+        hit = true;
+      }
+
+      if (!hit) {
+        return log;
+      }
+
+      // Damage
+      let baseDice = action.baseDice || null;
+      if (!baseDice && action.text) {
+        const dmgMatch = action.text.match(/(\d+)d(\d+)/i);
+        if (dmgMatch) {
+          baseDice = dmgMatch[0];
+        }
+      }
+
+      let damageTotal = 0;
+      let damageRolls = [];
+      if (baseDice) {
+        const expr = baseDice + (action.strBased ? formatModNumber(strMod) : "");
+        const parsed = rollExpression(expr);
+        if (parsed.error) {
+          log += `Damage: could not parse damage expression (${expr}).\n`;
+        } else {
+          damageTotal = parsed.total + (extraDamageMod || 0);
+          damageRolls = parsed.rolls;
+          log += `Damage roll: ${expr}${extraDamageMod ? (extraDamageMod >= 0 ? "+" + extraDamageMod : extraDamageMod) : ""}\n`;
+          log += `  Rolls: ${parsed.rolls.join(", ")}\n`;
+          log += `  Total damage: ${damageTotal}\n`;
+        }
+      } else {
+        log += `Damage: no base damage dice found; handle manually.\n`;
+      }
+
+      // Apply damage to target HP
+      if (damageTotal > 0) {
+        const hpCurrentStr = targetStats.hpCurrent !== undefined && targetStats.hpCurrent !== "" ? targetStats.hpCurrent : null;
+        let hpCurrent = hpCurrentStr !== null ? parseInt(hpCurrentStr, 10) : null;
+        if (hpCurrent !== null && !isNaN(hpCurrent)) {
+          const before = hpCurrent;
+          hpCurrent = hpCurrent - damageTotal;
+          statsData[targetName].hpCurrent = String(hpCurrent);
+          saveStatsData();
+          if (statsCharacterSelect.value === targetName) {
+            renderStats();
+          }
+          if (charSelect.value === targetName) {
+            updateCharacterDisplay();
+          }
+          renderTurnOrder();
+
+          log += `HP: ${targetName} ${before} - ${damageTotal} = ${hpCurrent}\n`;
+
+          // Append to HP log
+          const existingLog = hpLogs[targetName] || "";
+          const newLine = `${before} - ${damageTotal} = ${hpCurrent} (${attackerName} ${action.name})`;
+          hpLogs[targetName] = existingLog ? existingLog + "\n" + newLine : newLine;
+          saveHPLogs();
+          if (hpCharacterSelect.value === targetName) {
+            renderHPLog();
+          }
+        } else {
+          log += `HP: target current HP unknown; damage not auto-applied.\n`;
+        }
+      }
+
+      // Apply condition
+      if (condName && condRounds && condRounds > 0) {
+        addCondition(targetName, condName, condRounds);
+        log += `Condition applied: ${condName} to ${targetName} for ${condRounds} rounds.\n`;
+      }
+
+      return log;
     }
 
     // --- EVENT LISTENERS ---
@@ -2016,10 +2551,7 @@
     });
 
     nextTurnBtn.addEventListener("click", () => {
-      if (combatants.length === 0) return;
-      currentTurnIndex = (currentTurnIndex + 1) % combatants.length;
-      syncActiveCharacterToTurn();
-      renderTurnOrder();
+      advanceTurn();
     });
 
     sortInitBtn.addEventListener("click", () => {
@@ -2047,6 +2579,9 @@
     showStatsBtn.addEventListener("click", showStatsView);
     showMoneyBtn.addEventListener("click", showMoneyView);
     showHPLogBtn.addEventListener("click", showHPLogView);
+    showDiceBtn.addEventListener("click", showDiceView);
+    showBattlemapBtn.addEventListener("click", showBattlemapView);
+    showResolutionBtn.addEventListener("click", showResolutionView);
 
     inventoryCharacterSelect.addEventListener("change", renderInventory);
     statsCharacterSelect.addEventListener("change", renderStats);
@@ -2059,8 +2594,12 @@
     initStatsSelect();
     initMoneySelect();
     initHPSelect();
+    initConditionsSelect();
+    initResolutionSelects();
+    initBattleMap();
     sortByInitiative();
     renderTurnOrder();
+    updateRoundDisplay();
     showCombatView();
   </script>
 </body>
